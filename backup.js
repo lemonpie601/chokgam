@@ -1,6 +1,6 @@
 // 내보내기, 불러오기. 파일 내용은 믿지 않고 아는 모양만 골라 받는다.
 (() => {
-  const D = Chokgam.DEFAULTS, LOOK = ['theme', 'tint', 'round', 'depth', 'gap', 'font', 'fontAll', 'enterScroll', 'pattern', 'patSize', 'patStrong', 'icons', 'logo', 'loader', 'bar', 'barIcon', 'css', 'photo', 'loadAnim', 'deco', 'concept', 'avatar', 'cursor', 'navStyle', 'navHover', 'iconHover', 'avHover', 'enterAnim', 'hoverAnim', 'btnAnim', 'pageAnim', 'bgMove', 'widgetAnim', 'likeAnim', 'rtAnim', 'bmAnim', 'replyAnim', 'animSpeed', 'fxRing', 'fxStyle', 'fxLike', 'fxRt', 'fxClick', 'fxTrail', 'fxFall', 'fxFallAmount', 'fxCount', 'fxSize', 'fxSpread', 'fxPost', 'bgImage', 'bgDim', 'bgBlur', 'fxImage'];
+  const D = Chokgam.DEFAULTS, LOOK = ['theme', 'tint', 'round', 'depth', 'gap', 'font', 'fontAll', 'enterScroll', 'pattern', 'patSize', 'patStrong', 'icons', 'logo', 'loader', 'bar', 'barIcon', 'css', 'photo', 'loadAnim', 'deco', 'concept', 'barTrail', 'avatar', 'cursor', 'navStyle', 'navHover', 'iconHover', 'avHover', 'enterAnim', 'hoverAnim', 'btnAnim', 'pageAnim', 'bgMove', 'widgetAnim', 'likeAnim', 'rtAnim', 'bmAnim', 'replyAnim', 'animSpeed', 'fxRing', 'fxStyle', 'fxLike', 'fxRt', 'fxClick', 'fxTrail', 'fxFall', 'fxFallAmount', 'fxCount', 'fxSize', 'fxSpread', 'fxPost', 'bgImage', 'bgDim', 'bgBlur', 'fxImage'];
   const ID = /^[a-z0-9_-]{0,40}$/i, IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
   CK.lookOf = () => Object.fromEntries(LOOK.map(k => [k, k === 'icons' ? { ...CK.S.icons } : CK.S[k]]));
   function clean(s, keys = Object.keys(D)) {
@@ -45,9 +45,9 @@
 
   /* 움직임 한 번에 고르기 */
   CK.moods = {
-    calm: ['잔잔하게', '읽는 데 집중. 누를 때만 살짝 움직여요.', { enterAnim: 'none', enterScroll: false, hoverAnim: 'none', navHover: 'hop', iconHover: 'none', avHover: 'none', btnAnim: 'press', pageAnim: 'none', widgetAnim: 'pop', bgMove: 'none', fxClick: 'off', fxTrail: 'off', fxFall: 'off', fxRing: false }],
-    normal: ['적당히', '손이 닿는 곳만 반응해요.', { enterAnim: 'rise', enterScroll: false, hoverAnim: 'lift', navHover: 'hop', iconHover: 'beat', avHover: 'jelly', btnAnim: 'press', pageAnim: 'fade', widgetAnim: 'pop', bgMove: 'none', fxClick: 'off', fxTrail: 'off', fxFall: 'off', fxRing: false }],
-    party: ['신나게', '스크롤할 때도, 누를 때도 전부 움직여요.', { enterAnim: 'swing', enterScroll: true, hoverAnim: 'tilt', navHover: 'burst', iconHover: 'boing', avHover: 'coin', btnAnim: 'jelly', pageAnim: 'curtain', widgetAnim: 'swing', bgMove: 'drift', fxClick: 'sparkle', fxTrail: 'off', fxRing: true }]
+    calm: ['조용하게', '누른 곳만 짧게 대답해요. 자주 하는 일일수록 작게.', { enterAnim: 'none', enterScroll: false, hoverAnim: 'tint', navHover: 'tint', iconHover: 'none', avHover: 'none', btnAnim: 'press', pageAnim: 'none', widgetAnim: 'fade', bgMove: 'none', fxClick: 'off', fxTrail: 'off', fxFall: 'off', fxRing: false, fxCount: 0, likeAnim: 'soft', rtAnim: 'soft', bmAnim: 'soft', replyAnim: 'none', barTrail: false }],
+    normal: ['적당히', '마우스가 닿는 곳도 살짝 반응해요.', { enterAnim: 'fade', enterScroll: false, hoverAnim: 'lift', navHover: 'hop', iconHover: 'beat', avHover: 'none', btnAnim: 'press', pageAnim: 'fade', widgetAnim: 'pop', bgMove: 'none', fxClick: 'off', fxTrail: 'off', fxFall: 'off', fxRing: false, fxCount: 5, likeAnim: 'soft', rtAnim: 'spin', bmAnim: 'soft', replyAnim: 'none', barTrail: true }],
+    party: ['신나게', '스크롤할 때도, 누를 때도 전부 움직여요.', { enterAnim: 'swing', enterScroll: true, hoverAnim: 'tilt', navHover: 'burst', iconHover: 'boing', avHover: 'coin', btnAnim: 'jelly', pageAnim: 'curtain', widgetAnim: 'swing', bgMove: 'drift', fxClick: 'sparkle', fxTrail: 'off', fxRing: true, fxCount: 14, likeAnim: 'pop', rtAnim: 'spin', bmAnim: 'fall', barTrail: true }]
   };
 
   // 저장된 값 속에서 실제로 쓰는 그림 번호만 찾는다

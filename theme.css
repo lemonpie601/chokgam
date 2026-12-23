@@ -80,7 +80,7 @@ html[data-ck-theme="crayon"] :is([data-ck-card], [data-ck-compose], [data-ck-sid
 html[data-ck-theme="crayon"] [data-ck-card~="next"] { border-bottom-width: 0 !important; border-image-width: 14px 14px 0 !important; }
 html[data-ck-theme="crayon"] [data-ck-card~="prev"] { border-top-width: 0 !important; border-image-width: 0 14px 14px !important; }
 html[data-ck-theme="crayon"] [data-ck-card~="prev"][data-ck-card~="next"] { border-image-width: 0 14px !important; }
-html[data-ck-theme="crayon"] [data-ck-cell] article { padding-left: 6px; padding-right: 6px; }
+html[data-ck-theme="crayon"] [data-ck-cell] article { padding-left: 12px; padding-right: 12px; }
 
 /* 플랫: 그림자 없이 얇은 선 하나 */
 html[data-ck-theme="flat"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { outline: 1px solid var(--ck-line); outline-offset: -1px; }
@@ -210,9 +210,9 @@ html[data-ck-theme="postit"] [data-ck-navroot][data-ck-navstyle="chips"] > :nth-
 [data-ck-navhover="fill"] > :is(a, button):hover > :is(div, span) { background-size: 100% 100% !important; }
 [data-ck-navhover="fill"] > :is(a, button):hover, [data-ck-navhover="fill"] > :is(a, button):hover * { color: var(--ck-onink) !important; text-shadow: none !important; }
 /* 쏙 나오기, 폴짝 */
-[data-ck-navhover] > :is(a, button) > :is(div, span) { transition: translate .2s cubic-bezier(.2, 1.5, .4, 1), background-color .12s; }
-[data-ck-navhover="slide"] > :is(a, button):hover > :is(div, span) { translate: 14px 0; }
-[data-ck-navhover="hop"] > :is(a, button):hover > :is(div, span) { translate: 5px 0; }
+[data-ck-navhover] > :is(a, button) > :is(div, span) { transition: translate .16s ease-out, background-color .12s; }
+[data-ck-navhover="slide"] > :is(a, button):hover > :is(div, span) { translate: 8px 0; }
+[data-ck-navhover="hop"] > :is(a, button):hover > :is(div, span) { translate: 3px 0; }
 
 /* 누르는 것 */
 html[data-ck-theme] [data-ck-navroot] a[data-ck-here] > :is(div, span) { background-color: color-mix(in srgb, var(--ck-ink) 15%, transparent) !important; box-shadow: none; }
@@ -379,7 +379,30 @@ html[data-ck-deco="soft"] [data-ck-card], html[data-ck-deco="soft"][data-ck-them
 /* 검색 목록 */
 html[data-ck-theme] form[role="search"] > div + div > div:has([role="listbox"]) { margin-top: 8px; background-color: var(--ck-card) !important; border: 1px solid var(--ck-line) !important; border-radius: min(var(--ck-round), 18px) !important; box-shadow: var(--ck-float) !important; }
 html[data-ck-theme] form[role="search"] [role="option"]:hover, html[data-ck-theme] form[role="search"] [role="option"][aria-selected="true"] { background-color: var(--ck-well) !important; }
-html[data-ck-mini] { scrollbar-width: thin; scrollbar-color: var(--ck-fill) transparent; }
+html[data-ck-mini]::-webkit-scrollbar { width: 9px; } html[data-ck-mini]::-webkit-scrollbar-button { display: none; } html[data-ck-mini]::-webkit-scrollbar-track { background: transparent; } html[data-ck-mini]::-webkit-scrollbar-thumb { border-radius: 9px; background: color-mix(in srgb, var(--ck-ink) 40%, transparent); }
 
 /* 오른쪽 아래 단추 셋은 한 벌로 */
 html[data-ck-theme] :is([data-testid="GrokDrawerHeader"], [data-testid="chat-drawer-main"]) { border-radius: min(calc(var(--ck-round) + 4px), 20px) !important; }
+
+/* 움직이지 않고 색으로만 대답하기 */
+[data-ck-navhover="tint"] > :is(a, button):hover > :is(div, span) { box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--ck-ink) 7%, transparent); }
+html[data-ck-hover="tint"] [data-ck-card] { transition: border-color .15s; }
+html[data-ck-hover="tint"] [data-ck-card]:hover { border-color: color-mix(in srgb, var(--ck-ink) 45%, var(--ck-line)); }
+
+/* 숫자 가리기 */
+html[data-ck-quietnum] article [role="group"] [data-testid="app-text-transition-container"], html[data-ck-quietnum] article a[href$="/analytics"] [data-testid="app-text-transition-container"] { opacity: 0; transition: opacity .15s; }
+html[data-ck-quietnum] article [role="group"]:is(:hover, :focus-within) [data-testid="app-text-transition-container"] { opacity: 1; }
+html[data-ck-quietnum] header nav [aria-live="polite"] { min-width: 9px !important; width: 9px !important; height: 9px !important; padding: 0 !important; overflow: hidden; font-size: 0 !important; }
+html[data-ck-quietnum] header nav [aria-live="polite"] * { opacity: 0; }
+
+/* 집중 보기 */
+html[data-ck-focus] [data-testid="sidebarColumn"] { opacity: 0; pointer-events: none; }
+html[data-ck-focus] [data-ck-compose] { display: none !important; }
+html[data-ck-focus] header[role="banner"] { opacity: .16; transition: opacity .18s; }
+html[data-ck-focus] header[role="banner"]:is(:hover, :focus-within) { opacity: 1; }
+
+/* 지난번에 본 자리 */
+[data-ck-wrap][data-ck-seen]::before { content: "여기부터는 지난번에 본 글이에요"; display: block; padding: 14px 16px 16px; text-align: center; font-size: 13px; color: var(--ck-muted, GrayText); }
+@media (prefers-reduced-motion: reduce) { html[data-ck-theme] :is([data-ck-card], header[role="banner"]) { transition: none !important; } }
+
+html[data-ck-nocard] :is([data-testid="HoverCard"], [data-testid="hoverCardParent"]) { visibility: hidden !important; }

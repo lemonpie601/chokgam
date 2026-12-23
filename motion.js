@@ -1,7 +1,7 @@
 // 화면 움직임: 글 등장, 마우스 올림, 단추, 화면 전환, 배경 흐름, 위젯 등장.
 // 모두 용수철과 중력을 풀어 만든 키프레임이고, 끝나면 X 의 요소에 아무것도 남기지 않는다.
 (() => {
-  const DEF = { enterAnim: 'rise', hoverAnim: 'none', btnAnim: 'press', pageAnim: 'fade', bgMove: 'none', widgetAnim: 'pop' };
+  const DEF = { enterAnim: 'none', hoverAnim: 'tint', btnAnim: 'press', pageAnim: 'none', bgMove: 'none', widgetAnim: 'fade' };
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const opt = k => CK.S[k] ?? DEF[k];
   const speed = () => (CK.S.animSpeed || 100) / 100;
@@ -10,12 +10,12 @@
   const clip = v => Math.max(0, Math.min(1, v));
   const list = o => Object.entries(o).map(([id, name]) => ({ id, name }));
   CK.motions = {
-    enter: list({ none: '없음', rise: '떠오르기', unfold: '펼치기', pop: '톡', drop: '떨어지기', slide: '미끄러지기', flip: '뒤집기', swing: '흔들', zoom: '다가오기' }),
-    hover: list({ none: '없음', lift: '들어 올리기', tilt: '기울기', grow: '커지기', wiggle: '도리도리', magnet: '자석' }),
+    enter: list({ none: '없음', fade: '조용히', rise: '떠오르기', unfold: '펼치기', pop: '톡', drop: '떨어지기', slide: '미끄러지기', flip: '뒤집기', swing: '흔들', zoom: '다가오기' }),
+    hover: list({ none: '없음', tint: '은은한 색', lift: '들어 올리기', tilt: '기울기', grow: '커지기', wiggle: '도리도리', magnet: '자석' }),
     btn: list({ none: '없음', press: '꾹', jelly: '말랑', bounce: '통통', shake: '절레절레' }),
     page: list({ none: '없음', fade: '스르륵', slide: '옆에서', zoom: '다가오기', curtain: '커튼' }),
     bg: list({ none: '멈춤', drift: '흘러가기', rise: '떠오르기', sway: '살랑살랑' }),
-    widget: list({ none: '없음', pop: '톡', drop: '떨어지기', swing: '흔들', unfold: '펼치기' })
+    widget: list({ none: '없음', fade: '조용히', pop: '톡', drop: '떨어지기', swing: '흔들', unfold: '펼치기' })
   };
   // 키프레임 한 벌을 틀어 준다. fill 이 없으므로 끝나면(또는 실패하면) 원래 모습이다.
   function play(el, k, { delay = 0, add = false, limit = 0 } = {}) {
@@ -33,9 +33,10 @@
   /* 글 등장 */
   const T = (x, o) => ({ transform: x, ...(o == null ? {} : { opacity: clip(o) }) });
   const ENTER = {
-    rise: () => spring(230, 23, 1).map(x => T(`translateY(${34 * x}px)`, 1 - x * .85)),
+    fade: () => spring(420, 41, 1).map(x => T(`translateY(${6 * x}px)`, 1 - x)),
+    rise: () => spring(230, 26, 1).map(x => T(`translateY(${18 * x}px)`, 1 - x * .85)),
     unfold: h => spring(240, 22, 1).map(x => { const s = 1 - .7 * x; return T(`translateY(${-h * (1 - s) / 2}px) scale(1,${s})`, 1 - x * .9); }),
-    pop: () => spring(360, 19, 1).map(x => T(`scale(${1 - .12 * x})`, 1 - x * .85)),
+    pop: () => spring(360, 19, 1).map(x => T(`scale(${1 - .06 * x})`, 1 - x * .85)),
     drop: () => drop(46).map((y, i) => T(`translateY(${y}px)`, .2 + i / 8)),
     slide: () => spring(240, 23, 1).map(x => T(`translateX(${-90 * x}px)`, 1 - x * .85)),
     flip: () => spring(160, 16, 1).map(x => T(`perspective(1100px) rotateX(${-55 * x}deg)`, 1 - x * .85)),
@@ -97,7 +98,7 @@
     const r = box.getBoundingClientRect();
     const nx = Math.max(-1, Math.min(1, (px - r.left - r.width / 2) / (r.width / 2 || 1)));
     const ny = Math.max(-1, Math.min(1, (py - r.top - r.height / 2) / (r.height / 2 || 1)));
-    s.t = id === 'lift' ? [0, -4, 0, 0, 0] : id === 'grow' ? [0, 0, 0, 0, 1.2] : id === 'tilt' ? [0, 0, -ny * 1.8, nx * 1.8, 0] : id === 'magnet' ? [nx * 3.5, ny * 3.5, 0, 0, 0] : [0, 0, 0, 0, 0];
+    s.t = id === 'lift' ? [0, -2, 0, 0, 0] : id === 'grow' ? [0, 0, 0, 0, 1.2] : id === 'tilt' ? [0, 0, -ny * 1.8, nx * 1.8, 0] : id === 'magnet' ? [nx * 3.5, ny * 3.5, 0, 0, 0] : [0, 0, 0, 0, 0];
   }
   const release = () => {
     if (!cur) return;
@@ -108,7 +109,7 @@
   addEventListener('pointermove', e => {
     const id = opt('hoverAnim');
     if (CK.scrolling()) return release(); // 가만둔 커서 밑으로 글이 지나갈 때는 반응하지 않는다
-    if (id === 'none' || down || e.buttons || e.pointerType === 'touch' || still.matches || !themed()) return;
+    if (id === 'none' || id === 'tint' || down || e.buttons || e.pointerType === 'touch' || still.matches || !themed()) return;
     // 움직이지 않는 바깥 상자로 판단해야 카드가 밀려나도 떨리지 않는다
     const wrap = e.target.closest?.('[data-ck-wrap]');
     const card = wrap && (wrap.matches('[data-ck-card]') ? wrap : wrap.querySelector('[data-ck-card]'));
@@ -228,8 +229,9 @@
   /* 위젯, 설정 창, 알림, 그림 고르기 */
   // 위젯의 transform 은 자리를 뜻하므로 그 뒤에 덧붙인다 (composite add)
   const WIDGET = {
-    pop: () => spring(380, 20, 1).map(x => T(`scale(${1 - .2 * x})`, 1 - x)),
-    drop: () => drop(60).map((y, i) => T(`translateY(${y}px)`, i / 6)),
+    fade: () => spring(500, 45, 1).map(x => T(`translateY(${5 * x}px)`, 1 - x)),
+    pop: () => spring(380, 27, 1).map(x => T(`scale(${1 - .07 * x})`, 1 - x)),
+    drop: () => drop(30).map((y, i) => T(`translateY(${y}px)`, i / 6)),
     swing: h => spring(260, 13, 1).map(x => T(`translateY(${-h / 2}px) rotate(${9 * x}deg) translateY(${h / 2}px)`, 1 - x)),
     unfold: h => spring(300, 24, 1).map(x => { const s = 1 - .85 * x; return T(`translateY(${-h * (1 - s) / 2}px) scale(1,${s})`, 1 - x); })
   };

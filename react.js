@@ -18,10 +18,10 @@
     none: ['없음', null],
     // 사르르: 눌린 만큼 웅크렸다가 솟아오르고, 늘어남과 기울기가 조금씩 늦게 따라와 물방울처럼 가라앉는다
     soft: ['사르르', () => {
-      const out = [], h = 1 / 240; let y = 1.5, vy = -205, s = -.27, vs = 0, g = -.2, vg = 0, r = 0, vr = -120;
+      const out = [], h = 1 / 240; let y = 1, vy = -95, s = -.15, vs = 0, g = -.14, vg = 0, r = 0, vr = -40;
       for (let i = 0; i < 288; i++) {
         if (i % 4 === 0) out.push({ transform: `translateY(${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${(1 + g - s * .75).toFixed(4)},${(1 + g + s).toFixed(4)})` });
-        vy += (-185 * y - 10.5 * vy) * h; y += vy * h;
+        vy += (-185 * y - 14 * vy) * h; y += vy * h;
         vs += (-330 * (s - Math.max(-.2, Math.min(.26, -vy / 620))) - 15 * vs) * h; s += vs * h;
         vg += (-150 * g - 12 * vg) * h; g += vg * h;
         vr += (-130 * r - 9 * vr) * h; r += vr * h;
@@ -102,16 +102,16 @@
     if (e.button || still.matches || !e.target.closest) return;
     const b = e.target.closest('[data-testid="like"], [data-testid="unlike"], [data-testid="retweet"], [data-testid="bookmark"], [data-testid="reply"]'), v = b && b.querySelector('svg'); if (!v) return;
     let_go(); v.style.transformBox = 'fill-box'; v.style.transformOrigin = 'center 80%';
-    held = v.animate([{ transform: 'none' }, { transform: 'scale(1.1,.76)' }], { duration: 130, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+    held = v.animate([{ transform: 'none' }, { transform: 'scale(1.04,.88)' }], { duration: 130, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
   }, { passive: true, capture: true });
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(let_go, 30), { passive: true, capture: true });
   // 마음이 번지는 자국: 아이콘 모양이 옅게 퍼지며 사라진다
   CK.bloom = (x, y, id, color) => {
     if (still.matches || CK.S.likeAnim === 'none') return;
-    for (const [z, o, d] of [[2.5, .3, 0], [1.75, .34, 60]]) {
+    for (const [z, o, d] of CK.S.fxCount > 9 ? [[2.5, .3, 0], [1.75, .34, 60]] : [[1.8, .26, 0]]) {
       const b = CK.el('i', { class: 'bloom', style: { left: x + 'px', top: y + 'px', background: color, '-webkit-mask': CK.shapeUrl(CK.shapes[id] ? id : 'heart') + ' center/contain no-repeat' } });
       CK.layer.append(b);
-      b.animate([{ transform: 'scale(.8)', opacity: 0 }, { transform: 'scale(1.1)', opacity: o, offset: .16 }, { transform: `scale(${z})`, opacity: 0 }], { duration: 720, delay: d, fill: 'backwards', easing: 'cubic-bezier(.16,.8,.3,1)' }).onfinish = () => b.remove();
+      b.animate([{ transform: 'scale(.8)', opacity: 0 }, { transform: 'scale(1.1)', opacity: o, offset: .16 }, { transform: `scale(${z})`, opacity: 0 }], { duration: 480, delay: d, fill: 'backwards', easing: 'cubic-bezier(.16,.8,.3,1)' }).onfinish = () => b.remove();
     }
   };
 

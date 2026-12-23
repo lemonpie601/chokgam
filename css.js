@@ -56,7 +56,7 @@
     };
     walk(sheet.cssRules, page, shadow);
     // 이어진 글은 한 장으로 보이게 사이의 선과 그림자를 걷고, 두꺼운 그림자가 다음 글에 닿지 않게 틈을 준다
-    if (page.length) page.push(`${HEAD} [data-ck-card~="next"]{border-bottom-width:0 !important;border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important;box-shadow:none !important}${HEAD} [data-ck-card~="prev"]{border-top-left-radius:0 !important;border-top-right-radius:0 !important}${HEAD} [data-ck-wrap]:not([data-ck-wrap~="next"]):not([data-ck-shut]){padding-bottom:calc(var(--ck-gap) + 8px) !important}${HEAD} [data-ck-compose]{margin-bottom:calc(var(--ck-gap) + 8px) !important}`);
+    if (page.length) page.push(`${HEAD} [data-ck-card~="next"]{border-bottom-width:0 !important;border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important;box-shadow:none !important}${HEAD} [data-ck-card~="prev"]{border-top:1px solid var(--ck-line) !important;border-top-left-radius:0 !important;border-top-right-radius:0 !important}${HEAD} [data-ck-wrap]:not([data-ck-wrap~="next"]):not([data-ck-shut]){padding-bottom:calc(var(--ck-gap) + 8px) !important}${HEAD} [data-ck-compose]{margin-bottom:calc(var(--ck-gap) + 8px) !important}`);
     return { page: page.join('\n'), shadow: shadow.join('\n'), cut: note.cut, ok: note.ok, slots: [...note.slots] };
   };
 
@@ -106,11 +106,15 @@
 .window { background: #fffdf9; border: 1px solid #d9b8c5; }
 .window-title { background: #7a3550; color: #ffffff; margin: 6px 6px 8px; border-radius: 4px; }
 .menu-item:hover { background: #f3d9e3; }`],
-    ['장난감 블록', `.theme { --page: #bfe0ea; --card: #ffffff; --ink: #1f4f8f; --fill: #ffce3a; --onfill: #2a2100; --round: 10px; }
-.post, .window, .popup { border: 3px solid #1f4f8f; box-shadow: 0 8px 0 #1f4f8f; }
-.window-title { height: 44px; background: radial-gradient(circle at 50% 50%, #ff8a7a 0 9px, transparent 10px) 0 0 / 34px 44px, #ff6b57; color: #2b0a05; border-radius: 6px 6px 0 0; }
-.button { border: 3px solid #1f4f8f; box-shadow: 0 5px 0 #1f4f8f; }
-.button:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f4f8f; }`],
+    ['장난감 블록', `.theme { --page: #dfeaf0; --card: #ffffff; --ink: #1f4f8f; --fill: #ffce3a; --onfill: #2a2100; --round: 10px; }
+.post, .composer, .window, .popup { border: 2px solid #1f4f8f; box-shadow: 0 4px 0 #1f4f8f; }
+.window-title { background: radial-gradient(circle, #ff8a7a 0 5px, transparent 6px) 100% 50% / 18px 18px repeat-y, #ff6b57; color: #2b0a05; }
+.button { border: 2px solid #1f4f8f; box-shadow: 0 3px 0 #1f4f8f; }
+.button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1f4f8f; }`],
+    ['얇은 종이', `.theme { --page: #eceeef; --card: #fbfbf9; --ink: #37464f; --fill: #37464f; --onfill: #ffffff; --round: 3px; }
+.post, .composer, .window { border: 1px solid #d5d9da; border-bottom-color: #b9c0c2; box-shadow: none; }
+.window-title { border-bottom: 1px solid #d5d9da; margin-bottom: 8px; }
+.menu-item-on { background: #dde2e3; }`],
     ['내 그림 창', `/* url("my:1") 자리에 아래에서 고른 그림이 들어가요 */
 .window { background: url("my:1") center / cover; border: 4px solid #ffffff; box-shadow: 0 0 0 2px #6f5fa8; }
 .window-title { background: rgba(255, 255, 255, .92); }

@@ -164,7 +164,7 @@
     queued = false; if (!document.body || (document.hidden && !watch)) return;
     const now = performance.now(), slow = now - slowAt > 400 || path !== location.pathname;
     CK.adapt();
-    if (themed()) { markCells(); markPops(); CK.markMedia(); }
+    if (themed()) { markCells(); markPops(); CK.markMedia(); CK.markSeen?.(); }
     CK.watchMedia?.(); if (!mini) yieldTo();
     if (slow) {
       slowAt = now; path = location.pathname; readMode();

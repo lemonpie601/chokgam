@@ -71,9 +71,9 @@
   CK.tame = (s, level = CK.S.deco) => {
     if (level === 'full') return { ...s, icons: { ...s.icons } };
     const soft = level !== 'mid', only = (o, ks) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => ks.includes(k)));
-    const t = { ...s, icons: only(s.icons, soft ? ['like'] : ['like', 'retweet', 'bookmark']), patStrong: Math.round(Math.min((s.patStrong ?? 50) * (soft ? .42 : .7), soft ? 22 : 38)), fxFall: 'off', fxTrail: 'off', fxClick: 'off', fxRing: false, bgMove: 'none', cursor: '', avatar: '' };
-    if (soft) Object.assign(t, { font: '', logo: '', hoverAnim: 'lift', enterAnim: 'rise', pageAnim: 'fade', likeAnim: 'soft', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', iconHover: 'beat', avHover: 'none', navHover: s.navHover === undefined ? undefined : 'slide', photo: 'line', depth: Math.round((s.depth ?? 60) * .75) });
-    for (const k in t) if (t[k] === undefined) delete t[k];
+    const t = { ...s, icons: only(s.icons, soft ? ['like'] : ['like', 'retweet', 'bookmark']), patStrong: Math.round(Math.min((s.patStrong ?? 50) * (soft ? .34 : .7), soft ? 17 : 38)), cursor: '', avatar: '' };
+    if (soft) Object.assign(t, { font: '', logo: '', photo: 'line', depth: Math.round((s.depth ?? 60) * .7) });
+    for (const k of Object.keys(CK.moods.party[2]).concat('animSpeed', 'fxStyle')) delete t[k]; // 옷을 갈아입어도 움직임은 고른 그대로 둔다
     return t;
   };
   CK.useConcept = (id, own) => {

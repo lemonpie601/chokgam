@@ -36,7 +36,7 @@
     thumb.style.transform = `translateY(${y.toFixed(1)}px)`; 
     // 발자국은 두 겹을 반대로 밀어서 보이는 길이만 바꾼다. 높이를 바꾸면 매번 배치를 다시 해서 버벅인다.
     win.style.transform = `translateY(${(y - H - 40).toFixed(1)}px)`; trail.style.transform = `translateY(${(H + 40 - y).toFixed(1)}px)`;
-    if (CK.S.bar === 'icon' && !still.matches) face.style.rotate = (Math.sin(scrollY / 46) * 13).toFixed(1) + 'deg'; // 걷는 것처럼 뒤뚱
+    if (CK.S.bar === 'icon' && CK.S.barTrail && !still.matches) face.style.rotate = (Math.sin(scrollY / 46) * 13).toFixed(1) + 'deg'; // 걷는 것처럼 뒤뚱
     if (!awake) { awake = true; box.classList.add('wake'); }
     clearTimeout(idle); idle = setTimeout(() => { awake = false; box.classList.remove('wake'); face.style.rotate = ''; thumb.setAttribute('aria-valuenow', String(Math.round(Math.min(1, scrollY / (max() || 1)) * 100))); }, 700);
   }
@@ -76,9 +76,9 @@
   *{scrollbar-color:auto!important}*:not(.rack,.p-tabs,.seg){scrollbar-width:auto!important}
   ${BAR('*', 'var(--ck-fill)', 'var(--sbi)')}.rack::-webkit-scrollbar,.p-tabs::-webkit-scrollbar{display:none}
   :host([data-skin=retro]) *::-webkit-scrollbar-thumb,:host([data-skin=pixel]) *::-webkit-scrollbar-thumb,:host([data-skin=brutal]) *::-webkit-scrollbar-thumb{border-radius:0}
-  .sb{position:fixed;right:0;top:0;bottom:0;width:34px;padding:0;pointer-events:auto;z-index:50000;touch-action:none;opacity:.72;transition:opacity .15s;contain:layout style}
+  .sb{position:fixed;right:0;top:0;bottom:0;width:34px;padding:0;pointer-events:auto;z-index:50000;touch-action:none;opacity:.5;transition:opacity .15s;contain:layout style}
   .sb[hidden],:host([data-panel]) .sb{display:none}.sb:is(:hover,.wake,.hold,:focus-within){opacity:1}
-  .sb-line{position:absolute;left:16px;top:10px;bottom:10px;width:0;border-left:3px dotted var(--ck-line)}
+  .sb-line{position:absolute;left:16px;top:10px;bottom:10px;width:0;border-left:3px dotted var(--ck-line);opacity:0;transition:opacity .15s}.sb:is(:hover,.hold,:focus-within) .sb-line,:host([data-trail]) .sb-line{opacity:1}:host(:not([data-trail])) .sb-win{display:none}
   .sb-win{position:absolute;left:11px;top:0;width:13px;height:100%;overflow:hidden;pointer-events:none;will-change:transform}
   .sb-trail{position:absolute;left:0;top:4px;width:13px;height:100%;will-change:transform;background:var(--ck-ink);opacity:.4;-webkit-mask:var(--m) 0 0/13px 24px repeat-y;pointer-events:none}
   .sb-thumb{position:absolute;left:1px;top:0;width:32px;height:38px;display:grid;place-items:center;cursor:grab;color:var(--ck-onfill);background:var(--ck-fill);border-radius:min(calc(var(--ck-round) + 2px),16px);outline-offset:-4px}
@@ -87,7 +87,7 @@
   :host([data-bar=bar]) .sb{width:18px}:host([data-bar=bar]) :is(.sb-line,.sb-win){display:none}:host([data-bar=bar]) .sb-thumb{left:4px;width:10px;height:76px;border-radius:min(var(--ck-round),6px)}:host([data-bar=bar]) .sb-thumb:hover{left:2px;width:14px}:host([data-bar=bar]) .sb-face{display:none}
   :host([data-skin=comic]) .sb-thumb,:host([data-skin=brutal]) .sb-thumb{border:2.5px solid var(--ck-text)}
   :host([data-skin=clay]) .sb-thumb,:host([data-skin=neu]) .sb-thumb,:host([data-skin=candy]) .sb-thumb{box-shadow:var(--ck-pill)}
-  :host([data-skin=crayon]) .sb-line{border-left:3px dashed var(--ck-ink);opacity:.4}:host([data-skin=retro]) .sb-line{left:4px;right:4px;width:auto;border:0;background:var(--ck-well);box-shadow:var(--ck-sink)}
+  :host([data-skin=crayon]) .sb-line{border-left:3px dashed color-mix(in srgb,var(--ck-ink) 40%,transparent)}:host([data-skin=retro]) .sb-line{left:4px;right:4px;width:auto;border:0;background:var(--ck-well);box-shadow:var(--ck-sink)}
   :host([data-skin=retro]) .sb-thumb{border-radius:0;background:var(--ck-card);color:var(--ck-text);box-shadow:var(--ck-raise)}:host([data-skin=pixel]) .sb-thumb{border-radius:0}
   :host([data-bar=icon]) .dock{right:var(--dr,44px)}
   `);

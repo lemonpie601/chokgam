@@ -2,11 +2,11 @@
 (() => {
   const DEFAULTS = {
     theme: 'flat', tint: '#8b7bc0', round: 16, depth: 60, gap: 10, font: '',
-    pattern: 'none', patSize: 100, patStrong: 50, bgImage: '', bgDim: 25, bgBlur: 0,
-    icons: {}, logo: '', loader: '', bar: 'icon', barIcon: '', css: '', photo: 'auto', loadAnim: 'walk', deco: 'soft', concept: '', winMode: 'in', sharp: true,
-    avatar: '', cursor: '', navStyle: 'clear', navHover: 'hop', navBurger: true, navHide: {}, iconHover: 'beat', avHover: 'jelly',
-    enterAnim: 'rise', hoverAnim: 'lift', btnAnim: 'press', pageAnim: 'fade', bgMove: 'none', widgetAnim: 'pop',
-    fxStyle: 'float', likeAnim: 'soft', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', animSpeed: 100, fxRing: false, fxCount: 14, fxSize: 100, fxSpread: 100,
+    pattern: 'none', patSize: 100, patStrong: 24, bgImage: '', bgDim: 25, bgBlur: 0,
+    icons: {}, logo: '', loader: '', bar: 'icon', barIcon: '', css: '', photo: 'auto', loadAnim: 'walk', deco: 'soft', concept: '', winMode: 'in', sharp: true, focus: false, quietNum: false, seenMark: true, barTrail: false, quiet: 0,
+    avatar: '', cursor: '', navStyle: 'clear', navHover: 'tint', navBurger: true, navHide: {}, iconHover: 'none', avHover: 'none',
+    enterAnim: 'none', hoverAnim: 'tint', btnAnim: 'press', pageAnim: 'none', bgMove: 'none', widgetAnim: 'fade',
+    fxStyle: 'float', likeAnim: 'soft', rtAnim: 'soft', bmAnim: 'soft', replyAnim: 'none', animSpeed: 100, fxRing: false, fxCount: 0, fxSize: 100, fxSpread: 100,
     side: true, hideTrends: true, hideFollow: true, hideFloat: false, hidePremium: false,
     readable: false, fontAll: false, shy: false, enterScroll: false, ai: true, preview: true, pin: true, mention: false, dock: true, boardOn: true,
     fxLike: 'heart', fxRt: 'star', fxClick: 'off', fxTrail: 'off', fxFall: 'off', fxFallAmount: 30, fxPost: true, fxImage: ''

@@ -165,7 +165,7 @@
   .fo-big{position:fixed;z-index:59000;padding:8px 8px 6px;background:var(--ck-card);border-radius:min(var(--ck-round),16px);box-shadow:var(--ck-float);pointer-events:none;opacity:0;transition:opacity .1s}.fo-big.on{opacity:1}.fo-big img{display:block;max-width:min(380px,40vw);max-height:min(520px,72vh);border-radius:min(var(--ck-round),10px)}.fo-big p{margin:6px 2px 0;font-size:13px;color:var(--ck-muted)}.fo-big b{color:var(--ck-text)}
   :host([data-shy]) .fo-big{display:none}:host([data-shy]) :is(.fo-i,.fo-d) canvas{filter:blur(10px)}:host([data-shy]) .fo-i:hover canvas{filter:none}
   .fo-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.fo-g.old{margin-top:12px;opacity:.6}.fo-g.old:hover{opacity:1}
-  .fo-i{aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--ck-well) center/cover;color:var(--ck-muted);font-size:12px;cursor:pointer}.fo-i canvas{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;transition:scale .15s}.fo-i:hover canvas{scale:1.05}
+  .fo-i{aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--ck-well) center/cover;color:var(--ck-muted);font-size:12px;cursor:pointer}.fo-i canvas{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
   .fo-i:is(:hover,:focus-visible){box-shadow:0 0 0 2px var(--ck-ink)}.fo-i.on{box-shadow:0 0 0 4px var(--ck-fill)}.fo-i.new{animation:fo-new .5s ease-out}@keyframes fo-new{from{opacity:0;transform:scale(.8)}}
   `);
 })();

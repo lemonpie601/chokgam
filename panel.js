@@ -37,7 +37,7 @@
     concept: ['컨셉', () => [
       el('div', { class: 'filt' }, Object.keys(KIND).map(k => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(kind === k), onclick: () => { kind = k; draw(); } }, k)), el('button', { type: 'button', class: 'chip', onclick: () => { const a = shown(); CK.useConcept(a[Math.floor(Math.random() * a.length)][0]); draw(); } }, '아무거나')),
       group('', el('div', { class: 'grid3' }, shown().map(([id, c]) => el('button', { type: 'button', class: 'tile', 'aria-pressed': String(['theme', 'tint', 'pattern'].every(k => c.set[k] === CK.S[k])), onclick: () => { CK.useConcept(id); draw(); } }, sample(CK.tame(c.set)), el('span', {}, c.name))))),
-      group('장식 세기', el('div', { class: 'seg' }, CK.DECO.map(([v, n]) => el('button', { type: 'button', 'aria-pressed': String(CK.S.deco === v), onclick: () => { CK.set('deco', v); if (CK.concepts[CK.S.concept]) CK.useConcept(CK.S.concept); draw(); } }, n))), el('p', { class: 'hint' }, '은은하게는 재질과 색만 살리고 무늬는 흐리게, 아이콘은 하트만 바꿔요.')),
+      group('장식 세기', el('div', { class: 'seg' }, CK.DECO.map(([v, n]) => el('button', { type: 'button', 'aria-pressed': String(CK.S.deco === v), onclick: () => { CK.set({ deco: v, ...(v === 'full' ? {} : CK.moods[v === 'mid' ? 'normal' : 'calm'][2]) }); if (CK.concepts[CK.S.concept]) CK.useConcept(CK.S.concept); draw(); } }, n))), el('p', { class: 'hint' }, '은은하게는 재질과 색만 살리고 무늬는 흐리게, 아이콘은 하트만 바꿔요. 전부를 고르면 컨셉의 움직임까지 켜져요.')),
       el('p', { class: 'hint' }, '마음껏 눌러 보세요. 바꾸기 전 모습은 위쪽 되돌리기로 언제든 돌아가요.'),
       group('내 컨셉', mine.length > 0 && el('div', { class: 'grid3' }, mine.map((c, i) => el('div', {}, el('button', { type: 'button', class: 'tile', style: { width: '100%' }, onclick: () => { CK.useConcept('', c); draw(); } }, sample(c.set), el('span', {}, c.name)), el('button', { type: 'button', class: 'pick-del', 'aria-label': c.name + ' 지우기', onclick: async () => { mine = mine.filter((_, n) => n !== i); await CK.local.set('mine', mine); draw(); } }, '지우기')))),
         (() => { const i = el('input', { class: 'field', placeholder: '이름 짓기', maxlength: '20', 'aria-label': '내 컨셉 이름' }); const save = async () => { mine = [...mine, { name: i.value.trim() || '내 컨셉 ' + (mine.length + 1), set: CK.lookOf() }]; await CK.local.set('mine', mine); draw(); }; i.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) save(); }); return el('div', { class: 'wn-row' }, i, el('button', { type: 'button', class: 'btn', onclick: save }, '지금 모습 저장')); })())]],
@@ -65,7 +65,7 @@
         one('enterAnim', 'enter', '글이 나타날 때'), toggle('enterScroll', '스크롤할 때도 나타나는 움직임', '끄면 처음 열 때와 새 글에만 움직여요.'), one('hoverAnim', 'hover', '글에 마우스를 올릴 때'), one('btnAnim', 'btn', '단추를 누를 때'), one('pageAnim', 'page', '화면이 바뀔 때'), one('widgetAnim', 'widget', '위젯이 열릴 때'), one('bgMove', 'bg', '배경 무늬 흐르기'), slide('animSpeed', '전체 빠르기', 40, 200)];
     }],
     icon: ['아이콘', () => [
-      group('스크롤바', pick(CK.bars, CK.S.bar, v => CK.set('bar', v)), el('p', { class: 'hint' }, '아이콘은 아래 목록의 스크롤바 아이콘에서 바꿔요. 내 그림을 걷게 할 수도 있어요.')),
+      group('스크롤바', pick(CK.bars, CK.S.bar, v => CK.set('bar', v)), CK.S.bar === 'icon' && toggle('barTrail', '발자국과 뒤뚱거림', '내릴 때 발자국이 남고 아이콘이 걸어요.'), el('p', { class: 'hint' }, '아이콘은 아래 목록의 스크롤바 아이콘에서 바꿔요. 내 그림을 걷게 할 수도 있어요.')),
       group('왼쪽 메뉴', pick(CK.navStyles, CK.S.navStyle, v => CK.set('navStyle', v)), toggle('navBurger', '메뉴 서랍 단추', '햄버거 단추를 눌러 꺼내 둘 메뉴만 골라요. 숨긴 메뉴가 있으면 단추는 늘 보여요.'), el('div', { class: 'btns' }, el('button', { type: 'button', class: 'btn soft', onclick: () => { close(); CK.openNavSheet(); } }, '꺼낼 메뉴 고르기'))),
       group('프로필 사진 모양', el('div', { class: 'shapes' }, el('button', { type: 'button', class: 'wide', 'aria-pressed': String(!CK.S.avatar), onclick: () => { CK.set('avatar', ''); draw(); } }, '동그라미'), Object.entries(CK.avatars).map(([id, a]) => el('button', { type: 'button', title: a[0], 'aria-label': a[0], 'aria-pressed': String(CK.S.avatar === id), onclick: () => { CK.set('avatar', id); draw(); } }, el('i', { style: { display: 'block', width: '26px', height: '26px', background: 'currentColor', '-webkit-mask': CK.avatarUrl(id) + ' center/contain no-repeat' } }))))),
       el('p', { class: 'hint' }, '바꿀 자리를 누르고 모양을 고르세요. 내 그림도 쓸 수 있어요.'),
@@ -111,6 +111,7 @@
       group('올릴 때', toggle('ai', '그림 올리면 AI 표기 켜기', 'GIF 검색으로 붙인 것은 빼고 켭니다.')),
       group('창 띄우기', pick([['in', '화면 안에'], ['out', '따로 뜨는 창']], CK.S.winMode, v => CK.set('winMode', v)), el('p', { class: 'hint' }, '계정, 채팅, 멘션을 여는 창이에요. 화면 안에는 다섯 개까지 띄워요.')),
       group('사람', toggle('preview', '이름 우클릭으로 계정 창 열기', 'Shift를 누르고 우클릭하면 원래 메뉴가 나와요.'), toggle('mention', '멘션만 골라 알림 받기', '멘션 화면이 고정 탭으로 하나 열려요. 그래서 X의 알림 숫자가 먼저 지워질 수 있어요.'), toggle('pin', '글에 떼기 단추 달기', '글을 포스트잇으로 떼어 화면에 붙여요.')),
+      group('마음 편하게', toggle('quietNum', '숫자 가리기', '마음과 재게시, 조회 수를 숨겨요. 글에 마우스를 올리면 보여요. 알림은 숫자 대신 점으로 알려요.'), toggle('seenMark', '지난번에 본 자리', '홈에서 어디까지 봤는지 한 줄로 알려 줘요. 멈추기 좋은 자리예요.')),
       group('읽기', toggle('shy', '사진 가리기', '밖에서 볼 때 사진과 영상을 뿌옇게 해요. 마우스를 올리면 보여요.'), toggle('readable', '글자 또렷하게', '흐린 글자를 진하게, 무늬와 비침을 옅게 해요.')),
       group('옆칸', toggle('side', '오른쪽 칸을 내 서랍으로', '위젯을 끌어다 넣고 순서도 바꿀 수 있어요. 끄면 X의 칸이 돌아와요.')),
       group('숨기기', toggle('hideTrends', '실시간 트렌드'), toggle('hideFollow', '팔로우 추천'), toggle('hideFloat', '떠 있는 Grok, 채팅'), toggle('hidePremium', '구독 메뉴')),
@@ -230,10 +231,11 @@
       CK.board && act('M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5', '그림판', () => CK.board.open()),
       flip('M12 3.5l1.7 5.3 5.3 1.7-5.3 1.7L12 17.5l-1.7-5.3L5 10.5l5.3-1.7zM19 16v4M17 18h4', 'AI 표기 자동', !!CK.S.ai, () => CK.set('ai', !CK.S.ai), 'ai'),
       flip('M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 20L20 4', '사진 가리기', !!CK.S.shy, () => CK.set('shy', !CK.S.shy), 'shy'),
+      flip('M4 6h16M7 12h10M10 18h4', '집중 보기', !!CK.S.focus, () => CK.toggleFocus(), 'focus'),
       flip('M4 7h11v11H4zM9 4h11v11h-2', '원래 X 보기', !!CK.paused, () => CK.pause(!CK.paused), 'peek')
     ].filter(Boolean));
   }
-  function badge() { main.querySelector('.dk-b').textContent = CK.paused ? '쉼' : CK.S.ai ? 'AI' : ''; main.setAttribute('aria-label', `촉감 차림표${CK.S.ai ? ', AI 표기 자동 켜짐' : ''}`); }
+  function badge() { main.querySelector('.dk-b').textContent = CK.paused ? '쉼' : CK.S.focus ? '집중' : ''; main.setAttribute('aria-label', `촉감 차림표${CK.S.ai ? ', AI 표기 자동 켜짐' : ''}`); }
   CK.drawDock = () => {
     if (!CK.S.dock) { dock && dock.remove(); dock = null; return; }
     CK.mount();

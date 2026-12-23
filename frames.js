@@ -12,13 +12,18 @@
     if (old && CK.pageGo.get(old.id)) { CK.pageGo.get(old.id)(path); CK.raise(old.id); return; }
     if (pages().length >= MAX) return void CK.toast({ key: 'many', title: `창은 ${MAX}개까지 띄울 수 있어요.`, body: '하나를 닫고 다시 열어 주세요. 창마다 X가 통째로 돌아서 많으면 느려져요.' });
     const w = Math.min(at.w || 400, innerWidth - 16), h = Math.max(300, Math.round(Math.min(at.h || 580, innerHeight * .78))), n = pages().length;
-    // 누른 곳 바로 옆, 자리가 없으면 반대쪽
-    let x = at.x ?? innerWidth - w - 110 - n * 34, y = at.y ?? 40 + n * 26; if (x + w > innerWidth - 8) x = at.x != null ? at.x - w - 30 : innerWidth - w - 8;
+    // 넓은 화면에서는 읽던 글을 덮지 않게 오른쪽 빈 칸에. 아니면 누른 곳 바로 옆, 자리가 없으면 반대쪽
+    const col = document.querySelector('[data-testid="primaryColumn"]')?.getBoundingClientRect(), side = col && innerWidth - col.right > w + 60 ? col.right + 16 + n * 24 : null;
+    let x = side ?? at.x ?? innerWidth - w - 110 - n * 34, y = at.y ?? 40 + n * 26; if (x + w > innerWidth - 8) x = side == null && at.x != null ? at.x - w - 30 : innerWidth - w - 8;
     // 누른 곳이 창의 위쪽 3분의 1쯤에 오게 하고, 아래에는 늘 숨 쉴 자리를 남긴다
     y = Math.max(14, Math.min(at.y != null ? at.y - h * .3 : y, innerHeight - h - 60));
+    html.toggleAttribute('data-ck-nocard', true); // X 가 같이 띄우는 작은 계정 카드는 접어 둔다
     CK.addWidget('page', { path, reuse: at.reuse || '' }, { temp: !at.keep, x: Math.max(8, x), y, w, h });
   };
   if (!inside) addEventListener('message', e => { if (e.origin === location.origin && e.data?.ck === 'page' && typeof e.data.path === 'string' && [...CK.root.querySelectorAll('.pg-f')].some(f => f.contentWindow === e.source)) CK.mini(e.data.path, { reuse: e.data.reuse ? 'who' : '' }); });
+  const html = document.documentElement; let from = null;
+  addEventListener('contextmenu', e => { from = [e.clientX, e.clientY]; }, true);
+  addEventListener('pointermove', e => { if (html.hasAttribute('data-ck-nocard') && (!from || Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 60)) html.removeAttribute('data-ck-nocard'); }, { passive: true, capture: true });
   CK.pageGo = new Map();
   CK.tilePages = () => {
     const l = pages(); if (!l.length) return 0; const W = innerWidth - 90, cols = Math.min(l.length, Math.max(1, Math.floor(W / 330))), rows = Math.ceil(l.length / cols), w = Math.min(460, (W - 8) / cols - 8), h = (innerHeight - 8) / rows - 8;
@@ -34,7 +39,7 @@
       const doc = () => { try { return f.contentDocument && /^http/.test(f.contentWindow.location.href) ? f.contentDocument : null; } catch { return null; } };
       const win = () => doc() && f.contentWindow;
       const go = p => { d.path = p; ctx.save({ path: p }); wait.hidden = false; f.src = p; };
-      body.classList.add('pg'); body.append(el('div', { class: 'pg-t' }, b('뒤로', 'M10 3 5 8l5 5', () => win()?.history.back()), b('새로 고침', 'M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3', () => win()?.location.reload()), b('맨 위로', 'M3 3h10M8 13V6M5 9l3-3 3 3', () => win()?.scrollTo({ top: 0, behavior: 'smooth' })), b('새 탭에서 열기', 'M9 3h4v4M13 3 7.500 8.500M7 4H3v9h9V9', () => window.open(d.path, '_blank', 'noopener'))), note, f, wait);
+      body.classList.add('pg'); const tools = el('span', { class: 'pg-t' }, b('뒤로', 'M10 3 5 8l5 5', () => win()?.history.back()), b('새로 고침', 'M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3', () => win()?.location.reload()), b('새 탭에서 열기', 'M9 3h4v4M13 3 7.500 8.500M7 4H3v9h9V9', () => window.open(d.path, '_blank', 'noopener'))); ctx.el.querySelector('.w-bar .w-name').after(tools); body.append(note, f, wait);
       const fail = () => { wait.hidden = false; wait.replaceChildren(el('p', { class: 'hint' }, 'X가 이 화면을 안쪽 창으로 열어 주지 않았어요.'), el('button', { type: 'button', class: 'btn', onclick: () => { out(d.path, {}); ctx.close(); } }, '따로 띄우기')); };
       f.addEventListener('load', () => { if (!doc()) return fail(); wait.replaceChildren(CK.wait('여는 중')); });
       CK.pageGo.set(ctx.id, go);
@@ -56,9 +61,9 @@
   if (!inside) addEventListener('blur', () => { const f = CK.root.activeElement; if (f?.classList?.contains('pg-f')) CK.raise(f.closest('.w')?.dataset.id); });
   CK.css(`
   .w-body.pg{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden}
-  .pg-t{display:flex;gap:2px;padding:0 8px 6px;flex:none}.pg-b{width:34px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--ck-text)}.pg-b:hover{background:var(--ck-well);color:var(--ck-ink)}
+  .pg-t{display:flex;gap:2px;flex:none;margin-left:auto}.w-page .w-bar button{opacity:1}
   .pg-f{flex:1;width:100%;min-height:0;border:0;background:var(--ck-page);display:block}
-  .pg-w{position:absolute;inset:36px 0 0;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--ck-page);padding:20px;text-align:center}.pg-w[hidden]{display:none}
+  .pg-w{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;background:var(--ck-page);padding:20px;text-align:center}.pg-w[hidden]{display:none}
   .pg-n{flex:none;margin:0 12px 8px;padding:8px 12px;border-radius:10px;background:var(--ck-well);font-size:13px}.pg-n[hidden]{display:none}
   :host([data-drag]) iframe{pointer-events:none}
   `);

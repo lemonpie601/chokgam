@@ -9,7 +9,7 @@
   const nameOf = a => (a.innerText || '').trim().split('\n').filter(t => !/^\d+\+?$/.test(t)).pop() || (a.getAttribute('aria-label') || '메뉴').slice(0, 14);
 
   CK.navStyles = [['clear', '투명'], ['card', '한 장으로'], ['chips', '한 칸씩']];
-  CK.navHovers = [['none', '없음'], ['hop', '폴짝'], ['dock', '돋보기'], ['fill', '물들기'], ['slide', '쏙 나오기'], ['wiggle', '도리도리'], ['jelly', '말랑'], ['coin', '동전'], ['burst', '팡팡']];
+  CK.navHovers = [['none', '없음'], ['tint', '은은한 색'], ['hop', '폴짝'], ['dock', '돋보기'], ['fill', '물들기'], ['slide', '쏙 나오기'], ['wiggle', '도리도리'], ['jelly', '말랑'], ['coin', '동전'], ['burst', '팡팡']];
   CK.miniHovers = [['none', '없음'], ['beat', '두근두근'], ['jelly', '말랑'], ['wiggle', '도리도리'], ['jump', '폴짝'], ['spin', '빙글'], ['coin', '동전'], ['boing', '뽀잉'], ['balloon', '풍선']];
 
   /* 재질마다 어울리는 메뉴 모양과 호버 */
@@ -91,7 +91,7 @@
   const enter = (sel, fn) => { let last = null; addEventListener('pointerover', e => { if (e.pointerType === 'touch' || !e.target.closest || CK.scrolling()) return; const t = e.target.closest(sel); if (t !== last) { last = t; t && !e.buttons && !still.matches && fn(t); } }, { passive: true, capture: true }); };
   enter(`${NAV} a, ${NAV} button`, a => {
     const h = CK.S.navHover, ic = a.querySelector('svg, i'); if (h === 'none') return;
-    const id = { hop: 'jump', wiggle: 'wiggle', jelly: 'jelly', coin: 'coin' }[h];
+    const id = { wiggle: 'wiggle', jelly: 'jelly', coin: 'coin' }[h];
     if (id) CK.playAnim(ic, id);
     if (h === 'burst' && ic) { const r = ic.getBoundingClientRect(); CK.playAnim(ic, 'pop'); CK.fx?.burst(r.left + r.width / 2, r.top + r.height / 2, CK.S.fxLike === 'off' ? 'sparkle' : CK.S.fxLike, 6); }
   });
@@ -125,7 +125,7 @@
   .ns-list{overflow:auto;scrollbar-width:thin}
   .ns-row{display:flex;align-items:center;gap:6px;padding-right:8px;border-radius:12px}.ns-row:hover{background:var(--ck-well)}
   .ns-go{flex:1;display:flex;align-items:center;gap:12px;min-width:0;padding:9px 8px;border:0;background:none;text-align:left;font-size:15px}
-  .ns-go svg{flex:none;transition:rotate .15s,scale .15s}.ns-row:hover svg{rotate:-8deg;scale:1.15}
+  .ns-go svg{flex:none}
   .ns-end{display:flex;justify-content:space-between;padding-top:6px;margin-top:4px;border-top:1px solid var(--ck-line)}
   `);
 })();
