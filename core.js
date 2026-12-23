@@ -341,7 +341,7 @@
   .btn.soft{background:var(--ck-well);color:var(--ck-text);box-shadow:var(--ck-sink)}
   .field{width:100%;border:1px solid var(--ck-line);border-radius:min(var(--ck-round),12px);padding:8px 10px;background:var(--ck-well);color:var(--ck-text)}
   .w{position:absolute;left:0;top:0;display:flex;flex-direction:column;pointer-events:auto;background:var(--ck-card);border-radius:min(var(--ck-round),24px);box-shadow:var(--ck-float)}
-  :host([data-skin=crayon]) .w:not(.bare){border:11px solid transparent;border-image:var(--ck-crayon) 40/13px/3px round;background-clip:padding-box;box-shadow:none}
+  :host([data-skin=crayon]) .w:not(.bare){border:8px solid transparent;border-image:var(--ck-crayon) 40/13px/3px round;background-clip:border-box;border-radius:15px;box-shadow:none}
   :host([data-skin=comic]) .w:not(.bare){border:2.5px solid var(--ck-text);box-shadow:var(--ck-raise)}
   :host([data-skin=postit]) .w:not(.bare,.w-memo){background:var(--ck-note0);box-shadow:var(--ck-raise)}
   :host([data-skin=postit]) .w:not(.bare,.w-memo):nth-of-type(3n+1){background:var(--ck-note1)}:host([data-skin=postit]) .w:not(.bare,.w-memo):nth-of-type(3n+2){background:var(--ck-note3)}

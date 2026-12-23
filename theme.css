@@ -76,7 +76,7 @@ html[data-ck-theme="scrap"] [data-ck-n="0"]:not([data-ck-card~="prev"])::after {
 html[data-ck-theme="scrap"] [data-ck-n="3"]:not([data-ck-card~="prev"])::after { left: calc(100% - 140px); rotate: 6deg; }
 
 /* 크레용: 테두리를 손으로 그은 것처럼 */
-html[data-ck-theme="crayon"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { border: 12px solid transparent !important; border-image: var(--ck-crayon) 40 / 14px / 3px round !important; background-clip: padding-box !important; border-radius: 26px !important; }
+html[data-ck-theme="crayon"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { border: 8px solid transparent !important; border-image: var(--ck-crayon) 40 / 14px / 3px round !important; background-clip: border-box !important; border-radius: 16px !important; } /* 선과 종이 사이가 벌어지면 액자 속 액자처럼 보여서 종이를 선까지 채운다 */
 html[data-ck-theme="crayon"] [data-ck-card~="next"] { border-bottom-width: 0 !important; border-image-width: 14px 14px 0 !important; }
 html[data-ck-theme="crayon"] [data-ck-card~="prev"] { border-top-width: 0 !important; border-image-width: 0 14px 14px !important; }
 html[data-ck-theme="crayon"] [data-ck-card~="prev"][data-ck-card~="next"] { border-image-width: 0 14px !important; }

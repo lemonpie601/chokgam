@@ -43,12 +43,16 @@
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const alpha = (hex, a) => `rgba(${rgb(hex).join(',')},${a.toFixed(3)})`;
 
+  // 재질마다 [바탕 밝기, 카드 밝기]
+  const tone = (t, dark) => (dark
+      ? { clay: [.2, .27], neu: [.255, .255], glass: [.18, .25], postit: [.2, .33], retro: [.22, .3] }[t] || [.17, .225]
+      : { clay: [.9, .985], neu: [.925, .925], flat: [.968, 1], glass: [.9, .98], postit: [.93, .95], crayon: [.975, .995], scrap: [.89, .99], comic: [.96, 1], retro: [.8, .93], pixel: [.91, .985], polaroid: [.9, .995], ticket: [.88, .99], felt: [.9, .945], news: [.9, .975], bubble: [.93, 1], blueprint: [.92, .955], lace: [.9, .985], aero: [.86, .995], brutal: [.95, .97], candy: [.94, .995] }[t]);
+  const pageL = (t, dark) => (tone(t, dark) || [dark ? .17 : .968])[0];
+
   function build(s, dark) {
     const { c, h } = toLch(s.tint);
     const C = m => Math.min(c, m), d = s.depth / 100, t = s.theme;
-    const L = (dark
-      ? { clay: [.2, .27], neu: [.255, .255], glass: [.18, .25], postit: [.2, .33], retro: [.22, .3] }[t] || [.17, .225]
-      : { clay: [.9, .985], neu: [.925, .925], flat: [.968, 1], glass: [.9, .98], postit: [.93, .95], crayon: [.975, .995], scrap: [.89, .99], comic: [.96, 1], retro: [.8, .93], pixel: [.91, .985], polaroid: [.9, .995], ticket: [.88, .99], felt: [.9, .945], news: [.9, .975], bubble: [.93, 1], blueprint: [.92, .955], lace: [.9, .985], aero: [.86, .995], brutal: [.95, .97], candy: [.94, .995] }[t]);
+    const L = tone(t, dark);
     if (!L || t === 'off') return null;
     const page = lch(L[0], C(dark ? .022 : t === 'clay' ? .04 : t === 'flat' ? .008 : .018), h);
     const card = lch(L[1], C(dark ? .02 : t === 'neu' ? .018 : t === 'felt' ? .05 : t === 'blueprint' ? .03 : .006), h);
@@ -115,5 +119,5 @@
     for (const k of KEYS)
       v ? el.style.setProperty('--ck-' + k, v[k]) : el.style.removeProperty('--ck-' + k);
   }
-  globalThis.Chokgam = { DEFAULTS, build, apply, contrast, lch, toLch };
+  globalThis.Chokgam = { DEFAULTS, build, apply, pageL, contrast, lch, toLch };
 })();

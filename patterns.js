@@ -36,8 +36,9 @@
   CK.patternCss = (id, s = CK.S, dark = CK.dark) => {
     const f = P[id] && P[id][1]; if (!f) return null;
     const { lch, toLch } = Chokgam, { c, h } = toLch(s.tint), k = s.patStrong / 100 * (s.readable ? .45 : 1), C = m => Math.min(m, c * 1.1);
-    const p = dark ? lch(.3 + .24 * k, C(.09), h) : lch(.9 - .2 * k, C(.03 + .08 * k), h);
-    const q = dark ? lch(.26 + .17 * k, C(.07), h) : lch(.93 - .12 * k, C(.02 + .06 * k), h);
+    // 바탕 밝기에서 얼마나 벗어나는지로 정한다. 그래야 옅게 고르면 정말 옅다.
+    const base = Chokgam.pageL(s.theme, dark), far = dark ? .02 + .2 * k + .15 * k * k : .01 + .15 * k + .11 * k * k, way = dark ? 1 : -1;
+    const p = lch(base + way * far, C(dark ? .02 + .07 * k : (s.theme === 'clay' ? .045 : .014) + .1 * k), h), q = lch(base + way * far * .62, C(dark ? .02 + .05 * k : (s.theme === 'clay' ? .042 : .012) + .07 * k), h);
     const t = f(p, q), z = s.patSize / 100;
     return { image: `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${t.w}" height="${t.h}">${t.body}</svg>`)}")`, size: `${t.w * z}px ${t.h * z}px` };
   };
