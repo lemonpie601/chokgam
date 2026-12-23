@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>촉감, 노션 연결</title>
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;background:light-dark(#f4f3f7,#17161c);color:light-dark(#14181d,#eceef0);font:16px/1.65 system-ui,"Pretendard","Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all}
+main{max-width:560px;margin:0 auto;padding:48px 24px}h1{margin:0 0 6px;font-size:26px}p{margin:0 0 20px}
+ol{margin:0 0 28px;padding-left:22px}li{margin-bottom:10px}a{color:light-dark(#564585,#cabdf2)}
+label{display:block;font-weight:700;margin-bottom:6px}input{width:100%;padding:12px 14px;font:inherit;color:inherit;background:light-dark(#fff,#24222c);border:1px solid light-dark(#a9a5b6,#6b6779);border-radius:12px}
+.row{display:flex;gap:10px;margin-top:14px}button{padding:11px 18px;font:inherit;font-weight:700;border:0;border-radius:12px;background:light-dark(#564585,#cabdf2);color:light-dark(#fff,#1d1830);cursor:pointer}
+button.soft{background:light-dark(#e3e0ec,#34313f);color:inherit}:focus-visible{outline:3px solid light-dark(#14181d,#fff);outline-offset:2px}#say{min-height:28px;margin-top:16px;font-weight:600}small{color:light-dark(#565362,#b9b5c6)}
+</style></head><body><main>
+<h1>노션 연결</h1>
+<p>노션 페이지 속 그림을 X 위젯으로 꺼내 쓰기 위한 연결이에요. 읽기만 하고, 노션 내용은 바꾸지 않아요.</p>
+<ol>
+<li><a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener">노션 연결 관리</a>에서 내부용 연결을 하나 만들어 주세요. 권한은 콘텐츠 읽기만 켜면 됩니다.</li>
+<li>그림이 있는 노션 페이지를 열고, 오른쪽 위 점 세 개 메뉴에서 연결을 추가해 주세요. 아래쪽 페이지까지 함께 보여요.</li>
+<li>연결의 구성 화면에 있는 토큰을 복사해 아래에 붙여 넣어 주세요.</li>
+</ol>
+<form id="f"><label for="k">노션 토큰</label><input id="k" type="password" autocomplete="off" spellcheck="false">
+<div class="row"><button>연결하기</button><button type="button" class="soft" id="off">연결 끊기</button></div></form>
+<div id="say" role="status"></div>
+<small>토큰은 이 브라우저의 확장 안에만 저장되고 노션 말고는 어디로도 보내지 않아요. X 화면이나 내보낸 파일에도 들어가지 않아요.</small>
+</main><script src="options.js"></script></body></html>
