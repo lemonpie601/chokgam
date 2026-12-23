@@ -16,11 +16,23 @@
   const clip = v => Math.max(0, Math.min(1, v));
   const A = {
     none: ['없음', null],
-    pop: ['톡', () => f(spring(420, 15, .62), x => `scale(${1 - x})`)],
-    beat: ['두근두근', () => [...f(spring(520, 26, 0, 9).slice(0, 12), x => `scale(${1 + x})`), ...f(spring(420, 17, 0, 11), x => `scale(${1 + x})`)]],
-    jelly: ['말랑', () => f(spring(330, 9, .42), x => `scale(${1 + x},${1 - x})`)],
+    // 사르르: 눌린 만큼 웅크렸다가 솟아오르고, 늘어남과 기울기가 조금씩 늦게 따라와 물방울처럼 가라앉는다
+    soft: ['사르르', () => {
+      const out = [], h = 1 / 240; let y = 1.5, vy = -205, s = -.27, vs = 0, g = -.2, vg = 0, r = 0, vr = -120;
+      for (let i = 0; i < 288; i++) {
+        if (i % 4 === 0) out.push({ transform: `translateY(${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${(1 + g - s * .75).toFixed(4)},${(1 + g + s).toFixed(4)})` });
+        vy += (-185 * y - 10.5 * vy) * h; y += vy * h;
+        vs += (-330 * (s - Math.max(-.2, Math.min(.26, -vy / 620))) - 15 * vs) * h; s += vs * h;
+        vg += (-150 * g - 12 * vg) * h; g += vg * h;
+        vr += (-130 * r - 9 * vr) * h; r += vr * h;
+      }
+      out.push({ transform: 'none' }); return out;
+    }],
+    pop: ['톡', () => f(spring(230, 13, .5), x => `scale(${1 - x * .9},${1 - x * 1.1})`)],
+    beat: ['두근두근', () => [...f(spring(260, 17, 0, 5.2).slice(0, 15), x => `scale(${1 + x})`), ...f(spring(210, 13, 0, 5.6), x => `scale(${1 + x * 1.05},${1 + x * .9})`)]],
+    jelly: ['말랑', () => f(spring(200, 8.5, .36), x => `scale(${1 + x},${1 - x})`)],
     flip: ['뒤집기', () => f(spring(150, 13, 1), x => `perspective(120px) rotateY(${x * 180}deg)`)],
-    spin: ['빙글', () => f(spring(130, 13, 1), x => `rotate(${x * -360}deg)`)],
+    spin: ['빙글', () => f(spring(80, 13, 1), x => `rotate(${x * -360}deg) scale(${1 - Math.min(.22, Math.abs(x) * .3)})`)],
     wiggle: ['도리도리', () => f(spring(560, 11, 0, 9), x => `rotate(${x * 75}deg)`)],
     jump: ['폴짝', () => f([...drop(15).slice(1).reverse().slice(-9), ...drop(15)], y => `translateY(${y}px) scale(${1 + y / 160},${1 - y / 160})`)],
     fall: ['뚝', () => f(drop(26), y => `translateY(${y}px)`)],
@@ -83,6 +95,26 @@
     CK.layer.append(r);
     r.animate([{ transform: 'scale(.3)', opacity: 1, borderWidth: '7px' }, { transform: 'scale(1)', opacity: 0, borderWidth: '0px' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => r.remove();
   };
+  // 누르고 있는 동안 살짝 눌려 있고, 떼면 그 자리에서 이어진다
+  let held = null;
+  const let_go = () => { if (held) { held.cancel(); held = null; } };
+  addEventListener('pointerdown', e => {
+    if (e.button || still.matches || !e.target.closest) return;
+    const b = e.target.closest('[data-testid="like"], [data-testid="unlike"], [data-testid="retweet"], [data-testid="bookmark"], [data-testid="reply"]'), v = b && b.querySelector('svg'); if (!v) return;
+    let_go(); v.style.transformBox = 'fill-box'; v.style.transformOrigin = 'center 80%';
+    held = v.animate([{ transform: 'none' }, { transform: 'scale(1.1,.76)' }], { duration: 130, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+  }, { passive: true, capture: true });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(let_go, 30), { passive: true, capture: true });
+  // 마음이 번지는 자국: 아이콘 모양이 옅게 퍼지며 사라진다
+  CK.bloom = (x, y, id, color) => {
+    if (still.matches || CK.S.likeAnim === 'none') return;
+    for (const [z, o, d] of [[2.5, .3, 0], [1.75, .34, 60]]) {
+      const b = CK.el('i', { class: 'bloom', style: { left: x + 'px', top: y + 'px', background: color, '-webkit-mask': CK.shapeUrl(CK.shapes[id] ? id : 'heart') + ' center/contain no-repeat' } });
+      CK.layer.append(b);
+      b.animate([{ transform: 'scale(.8)', opacity: 0 }, { transform: 'scale(1.1)', opacity: o, offset: .16 }, { transform: `scale(${z})`, opacity: 0 }], { duration: 720, delay: d, fill: 'backwards', easing: 'cubic-bezier(.16,.8,.3,1)' }).onfinish = () => b.remove();
+    }
+  };
+
   // X 는 누르면 아이콘을 새로 그리므로, 바뀐 다음의 아이콘을 움직인다
   const KIND = { like: 'likeAnim', retweet: 'rtAnim', bookmark: 'bmAnim', reply: 'replyAnim' };
   addEventListener('click', e => {
@@ -90,11 +122,11 @@
     const b = e.target.closest(Object.keys(KIND).map(k => `[data-testid="${k}"]`).join(',')); if (!b) return;
     const kind = b.dataset.testid, box = b.parentElement;
     const r = (b.querySelector('svg') || b).getBoundingClientRect();
-    if (kind === 'like') CK.ring(r.left + r.width / 2, r.top + r.height / 2);
+    if (kind === 'like') { const x = r.left + r.width / 2, y = r.top + r.height / 2; CK.ring(x, y); CK.bloom(x, y, CK.S.icons?.like, '#f0287f'); }
     requestAnimationFrame(() => setTimeout(() => {
       const now = b.isConnected ? b : box.querySelector('button');
       CK.playAnim(now && now.querySelector('svg'), CK.S[KIND[kind]]);
     }, 16));
   }, true);
-  CK.css('.ring{position:absolute;width:64px;height:64px;margin:-32px;border:5px solid var(--ck-ink);border-radius:50%;pointer-events:none}');
+  CK.css('.bloom{position:absolute;width:24px;height:24px;margin:-12px;pointer-events:none;will-change:transform,opacity}.ring{position:absolute;width:64px;height:64px;margin:-32px;border:5px solid var(--ck-ink);border-radius:50%;pointer-events:none}');
 })();

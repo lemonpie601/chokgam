@@ -53,7 +53,7 @@
       const flip = btn('좌우 뒤집기', () => { ctx.save({ flip: !d.flip }); paint(); });
       const tools = el('div', { class: 'st-tools', 'data-nodrag': true },
         range('회전', 'rot', -180, 180, 0), range('투명도', 'op', 10, 100, 100),
-        el('div', { class: 'st-row' }, flip, btn('그림 바꾸기', () => choose(false)), btn('고정', () => lock(true))));
+        el('div', { class: 'st-row' }, flip, btn('그림 바꾸기', () => choose(false)), btn('고정', () => lock(true), 'btn', { title: '움직이지 않게 붙여 둬요. 뒤에 있는 글도 그대로 눌려요.' })));
       const unlock = el('button', { type: 'button', class: 'st-unlock', 'aria-label': '고정 풀기', title: '고정 풀기', onclick: () => lock(false) },
         svg('svg', { viewBox: '0 0 16 16', width: 12, height: 12, 'aria-hidden': 'true' },
           svg('path', { d: 'M5 7V5a3 3 0 0 1 6 0v2', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8 }),
@@ -82,11 +82,30 @@
       async function show() {
         const url = await CK.images.url(d.img);
         if (dead) return;
-        img.hidden = !url; empty.hidden = !!url;
-        if (url) img.src = url;
+        img.hidden = !url; empty.hidden = !!url; map = null;
+        if (url) { img.src = url; img.decode().then(scan, () => {}); }
       }
+      // 투명한 곳은 뒤에 있는 글이 눌린다. 그림을 작게 줄여 어디가 비었는지 적어 둔다.
+      let map = null;
+      const scan = () => {
+        const c = document.createElement('canvas'), k = 64 / Math.max(img.naturalWidth, img.naturalHeight, 1), x = c.getContext('2d', { willReadFrequently: true });
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k)); x.drawImage(img, 0, 0, c.width, c.height);
+        const p = x.getImageData(0, 0, c.width, c.height).data; map = { w: c.width, h: c.height, on: (i, j) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const u = i + a, v = j + b; if (u >= 0 && v >= 0 && u < c.width && v < c.height && p[(v * c.width + u) * 4 + 3] > 24) return true; } return false; } };
+      };
+      const near = e => {
+        if (!map || ctx.el.classList.contains('drag')) return;
+        const r = ctx.el.getBoundingClientRect(), into = e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6;
+        if (d.lock) return void ctx.el.classList.toggle('near', into);
+        if (!into) return void (ctx.el.classList.contains('thru') && !e.composedPath().includes(ctx.el) && ctx.el.classList.remove('thru'));
+        const a = -(d.rot || 0) * Math.PI / 180, dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+        const u = (dx * Math.cos(a) - dy * Math.sin(a)) * (d.flip ? -1 : 1) / r.width + .5, v = (dx * Math.sin(a) + dy * Math.cos(a)) / r.height + .5;
+        ctx.el.classList.toggle('thru', !map.on(Math.floor(u * map.w), Math.floor(v * map.h)));
+      };
+      addEventListener('pointermove', near, { passive: true, capture: true });
       async function choose(first) {
+        if (first) ctx.el.style.visibility = 'hidden'; // 고르기 전에는 빈 상자를 띄우지 않는다
         const id = await CK.pickImage();
+        ctx.el.style.visibility = '';
         if (dead) return;
         if (!id) { if (first) ctx.close(); return; }
         const info = await CK.images.info(id);
@@ -99,7 +118,7 @@
       paint();
       img.hidden = empty.hidden = true;
       if (d.img) show(); else { empty.hidden = false; choose(true); }
-      return () => { dead = true; };
+      return () => { dead = true; removeEventListener('pointermove', near, true); };
     }
   });
 
@@ -481,7 +500,7 @@
 
   /* ---------- 액자 ---------- */
   CK.register('frame', {
-    name: '액자', w: 260, h: 320, minW: 220, minH: 220,
+    name: '액자', w: 260, h: 320, minW: 160, minH: 140,
     make(body, ctx) {
       const d = ctx.data;
       let dead = false, last = Date.now(), seq = 0;
@@ -499,7 +518,9 @@
       const stage = el('div', { class: 'fr-stage' }, img, empty);
       const nav = el('div', { class: 'fr-row' }, prev, count, next);
       const opts = el('div', { class: 'fr-row' }, btn('넣기', () => add(), 'txt'), remove, fit, every);
-      body.append(stage, nav, opts);
+      const ctl = el('div', { class: 'fr-ctl' }, nav, opts);
+      stage.append(ctl); body.append(stage);
+      ctl.addEventListener('pointerdown', e => e.stopPropagation());
 
       async function add() {
         const id = await CK.pickImage();
@@ -518,10 +539,14 @@
         empty.hidden = !!n; img.hidden = !n; remove.hidden = !n;
         prev.disabled = next.disabled = n < 2;
         count.textContent = n ? `${(d.i || 0) + 1} / ${n}` : '0장';
-        if (!n) return;
+        if (!n) { ctl.hidden = true; if (ctx.docked()) ctx.resize(ctx.el.offsetWidth, 170); return; }
         const url = await CK.images.url(d.imgs[d.i || 0]);
         if (dead || mine !== seq) return;
         img.src = url;
+        nav.hidden = n < 2; every.hidden = n < 2; ctl.hidden = false;
+        // 옆칸의 한 장짜리 액자는 그림 비율에 맞춰 잘리지 않게 한다
+        const id = d.imgs[d.i || 0];
+        if (n === 1 && ctx.docked() && d.fit !== id) { await img.decode().catch(() => {}); if (dead || mine !== seq || !img.naturalWidth) return; ctx.save({ fit: id }); ctx.resize(ctx.el.offsetWidth, Math.round(Math.min(560, Math.max(170, (ctx.el.offsetWidth - 20) * img.naturalHeight / img.naturalWidth + 48)))); }
         if (!reduced.matches) img.animate([{ opacity: .2 }, { opacity: 1 }], 350);
       }
       paint(); show();
@@ -759,8 +784,9 @@
   .st-range{display:flex;align-items:center;gap:8px;font-size:12px}.st-range span{width:40px;flex:none}
   .st-range input{flex:1;min-width:0;accent-color:var(--ck-ink);margin:0}
   .st-row{display:flex;gap:4px;justify-content:space-between}.st-row .btn{padding:5px 8px;font-size:12px;white-space:nowrap}
-  .st-unlock{display:none;position:absolute;right:0;top:0;width:24px;height:24px;place-items:center;border:0;border-radius:50%;background:var(--ck-card);color:var(--ck-ink);box-shadow:var(--ck-float);pointer-events:auto}
-  .w.w-sticker.locked{pointer-events:none}
+  .st-unlock{display:none;position:absolute;right:0;top:0;width:24px;height:24px;place-items:center;border:0;border-radius:50%;background:var(--ck-card);color:var(--ck-ink);box-shadow:var(--ck-float);pointer-events:none;opacity:0;transition:opacity .15s}
+  .w.w-sticker.locked,.w.w-sticker.thru:not(:focus-within){pointer-events:none}.w-sticker.thru .st-tools{pointer-events:auto}
+  .w-sticker .st-img{transition:opacity .18s}.w-sticker.locked.near .st-img{opacity:.22!important}.w-sticker.locked:is(.near,:focus-within) .st-unlock{opacity:1;pointer-events:auto}
   .w-sticker.locked .st-unlock{display:grid}
   .w-sticker.locked>:is(.w-bar,.w-grip),.w-sticker.locked .st-tools{display:none}
 
@@ -842,6 +868,8 @@
   .w-frame .w-body{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:0 10px 10px}
   .fr-stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;background:var(--ck-well);border-radius:min(var(--ck-round),14px);overflow:hidden}
   .fr-img{position:absolute;inset:0;width:100%;height:100%}
+  .fr-ctl{position:absolute;left:8px;right:8px;bottom:8px;display:grid;gap:4px;padding:7px 10px;background:var(--ck-card);border-radius:min(var(--ck-round),12px);box-shadow:var(--ck-float);z-index:1}.fr-ctl[hidden],.fr-row[hidden],.fr-sec[hidden]{display:none}
+  @media (hover:hover){.fr-ctl{opacity:0;translate:0 6px;transition:opacity .13s,translate .13s}.fr-stage:hover .fr-ctl,.fr-ctl:focus-within{opacity:1;translate:0}}
   .fr-row{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
   .fr-row .btn{padding:4px 14px;font-size:13px}
   .fr-row .txt{font-size:12px;padding:2px;white-space:nowrap}

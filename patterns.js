@@ -42,7 +42,7 @@
     return { image: `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${t.w}" height="${t.h}">${t.body}</svg>`)}")`, size: `${t.w * z}px ${t.h * z}px` };
   };
 
-  const base = { pattern: 'none', patSize: 100, patStrong: 50, bgImage: '', font: '', icons: {}, logo: '', fxFall: 'off', fxClick: 'off', fxTrail: 'off', fxLike: 'heart', fxRt: 'star', round: 22, depth: 60, gap: 12, loader: '', avatar: '', cursor: '', enterAnim: 'rise', hoverAnim: 'none', btnAnim: 'press', pageAnim: 'fade', bgMove: 'none', widgetAnim: 'pop', likeAnim: 'pop', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', fxRing: false };
+  const base = { pattern: 'none', patSize: 100, patStrong: 50, bgImage: '', font: '', icons: {}, logo: '', bar: 'icon', barIcon: '', css: '', photo: 'auto', loadAnim: 'walk', fxFall: 'off', fxClick: 'off', fxTrail: 'off', fxLike: 'heart', fxRt: 'star', round: 22, depth: 60, gap: 12, loader: '', avatar: '', cursor: '', enterAnim: 'rise', hoverAnim: 'none', btnAnim: 'press', pageAnim: 'fade', bgMove: 'none', widgetAnim: 'pop', fxStyle: 'float', likeAnim: 'soft', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', fxRing: false };
   const set = (name, o) => ({ name, set: { ...base, ...o } });
   CK.concepts = {
     clean: set('깔끔한 플랫', { theme: 'flat', tint: '#8b7bc0', round: 16, gap: 10 }),
@@ -66,9 +66,20 @@
     sea: set('파도 소리', { theme: 'glass', tint: '#3d8fa8', pattern: 'wave', icons: { like: 'drop', reply: 'fish' }, fxLike: 'bubble', fxFall: 'bubble' }),
     note: set('시험공부 공책', { theme: 'flat', tint: '#4a8fb5', pattern: 'grid', round: 10, gap: 10 })
   };
+  // 컨셉은 재질과 색이 주인공이다. 무늬, 아이콘, 움직임을 한꺼번에 다 켜면 글이 묻혀서 기본은 은은하게만 얹는다.
+  CK.DECO = [['soft', '은은하게'], ['mid', '적당히'], ['full', '전부']];
+  CK.tame = (s, level = CK.S.deco) => {
+    if (level === 'full') return { ...s, icons: { ...s.icons } };
+    const soft = level !== 'mid', only = (o, ks) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => ks.includes(k)));
+    const t = { ...s, icons: only(s.icons, soft ? ['like'] : ['like', 'retweet', 'bookmark']), patStrong: Math.round(Math.min((s.patStrong ?? 50) * (soft ? .42 : .7), soft ? 22 : 38)), fxFall: 'off', fxTrail: 'off', fxClick: 'off', fxRing: false, bgMove: 'none', cursor: '', avatar: '' };
+    if (soft) Object.assign(t, { font: '', logo: '', hoverAnim: 'lift', enterAnim: 'rise', pageAnim: 'fade', likeAnim: 'soft', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', iconHover: 'beat', avHover: 'none', navHover: s.navHover === undefined ? undefined : 'slide', photo: 'line', depth: Math.round((s.depth ?? 60) * .75) });
+    for (const k in t) if (t[k] === undefined) delete t[k];
+    return t;
+  };
   CK.useConcept = (id, own) => {
     const c = own || CK.concepts[id], keep = { ...CK.S, icons: { ...CK.S.icons } };
-    CK.set({ ...c.set, icons: { ...c.set.icons } });
-    CK.toast({ key: 'concept', title: `${c.name}으로 갈아입었어요.`.replace(/([가-힣])으로/, (m, x) => { const j = (x.charCodeAt(0) - 44032) % 28; return x + (j && j !== 8 ? '으로' : '로'); }), action: '되돌리기', onaction: () => CK.set(keep) });
+    CK.set({ ...(own ? { ...c.set, icons: { ...c.set.icons } } : CK.tame(c.set)), concept: id || '' });
+    if (id) CK.local.get('used', []).then(u => { CK.used = [id, ...u.filter(x => x !== id)].slice(0, 3); CK.local.set('used', CK.used); });
+    if (!CK.panel?.isOpen()) CK.toast({ key: 'concept', title: `${c.name}으로 갈아입었어요.`.replace(/([가-힣])으로/, (m, x) => { const j = (x.charCodeAt(0) - 44032) % 28; return x + (j && j !== 8 ? '으로' : '로'); }), action: '되돌리기', onaction: () => CK.set(keep) });
   };
 })();

@@ -17,7 +17,7 @@
   const CARD = { postit: 'wiggle', comic: 'grow', glass: 'tilt', aero: 'tilt', polaroid: 'tilt', crayon: 'wiggle', neu: 'none', retro: 'none', news: 'none', pixel: 'magnet', brutal: 'magnet' };
   Object.values(CK.concepts).forEach((c, i) => {
     const f = FIT[c.set.theme] || FIT.flat, mini = ['beat', 'jelly', 'wiggle', 'jump', 'boing', 'balloon'];
-    c.set = { navStyle: f[0], navHover: f[1], iconHover: mini[i % 6], avHover: mini[(i + 3) % 6], ...c.set };
+    c.set = { navStyle: f[0], navHover: f[1], iconHover: mini[i % 6], avHover: mini[(i + 3) % 6], bar: 'icon', barIcon: '', css: '', photo: 'auto', loadAnim: 'walk', fxStyle: 'float', ...c.set };
     if (c.set.hoverAnim === 'none') c.set.hoverAnim = CARD[c.set.theme] || 'lift';
   });
 
@@ -54,10 +54,10 @@
     if (key === fitKey) return; fitKey = key;
     const acc = $('[data-testid="SideNav_AccountSwitcher_Button"]'), post = $('[data-testid="SideNav_NewTweet_Button"]') || n;
     n.removeAttribute('data-ck-tight');
-    for (const t of ['1', '2', '3']) {
-      const end = acc ? acc.getBoundingClientRect().top - 4 : innerHeight - 8;
-      if (post.getBoundingClientRect().bottom <= end) break;
-      n.setAttribute('data-ck-tight', t);
+    // X 는 메뉴가 넘치면 왼쪽 칸 안에 스크롤 막대를 만든다. 넘치지 않을 때까지 줄인다.
+    let pan = n.parentElement; while (pan && pan !== document.body && !/auto|scroll/.test(getComputedStyle(pan).overflowY)) pan = pan.parentElement;
+    const over = () => (pan && pan !== document.body && pan.scrollHeight > pan.clientHeight + 1) || post.getBoundingClientRect().bottom > (acc ? acc.getBoundingClientRect().top - 4 : innerHeight - 8);
+    for (const t of ['1', '2', '3']) { if (!over()) break; n.setAttribute('data-ck-tight', t);
     }
   }
   function closeSheet() { sheet?.remove(); sheet = null; burger?.setAttribute('aria-expanded', 'false'); removeEventListener('pointerdown', outside, true); }
@@ -85,7 +85,7 @@
   CK.openNavSheet = () => { if (!burger?.isConnected) { CK.S.navBurger = true; CK.navMark(); } burger && !sheet && openSheet(); };
 
   /* 올렸을 때 */
-  const enter = (sel, fn) => { let last = null; addEventListener('pointerover', e => { if (e.pointerType === 'touch' || !e.target.closest) return; const t = e.target.closest(sel); if (t !== last) { last = t; t && !e.buttons && !still.matches && fn(t); } }, { passive: true, capture: true }); };
+  const enter = (sel, fn) => { let last = null; addEventListener('pointerover', e => { if (e.pointerType === 'touch' || !e.target.closest || CK.scrolling()) return; const t = e.target.closest(sel); if (t !== last) { last = t; t && !e.buttons && !still.matches && fn(t); } }, { passive: true, capture: true }); };
   enter(`${NAV} a, ${NAV} button`, a => {
     const h = CK.S.navHover, ic = a.querySelector('svg, i'); if (h === 'none') return;
     const id = { hop: 'jump', wiggle: 'wiggle', jelly: 'jelly', coin: 'coin' }[h];

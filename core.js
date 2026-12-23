@@ -56,9 +56,13 @@
   for (const t of ['keydown', 'keypress', 'keyup', 'paste', 'copy', 'cut']) host.addEventListener(t, e => e.stopPropagation());
   function paintHost() {
     apply(host, { ...CK.S, theme: ['off', 'glass'].includes(CK.S.theme) ? 'flat' : CK.S.theme }, CK.dark);
-    host.style.setProperty('--ck-font', CK.fontStack()); host.dataset.skin = CK.S.theme;
+    host.style.setProperty('--ck-font', CK.fontStack()); host.dataset.skin = CK.S.theme; host.toggleAttribute('data-shy', !!CK.S.shy);
+    host.style.setProperty('--ck-read', CK.S.fontAll ? CK.fontStack() : 'system-ui, "Pretendard", "Malgun Gothic", "Noto Sans CJK KR", sans-serif');
     host.style.colorScheme = CK.dark ? 'dark' : 'light';
   }
+  // 스크롤 중이거나 막 멈췄을 때. 커서 밑으로 지나가는 것에 장난을 걸지 않으려고 쓴다.
+  let scrolled = -1e4; addEventListener('scroll', () => { scrolled = performance.now(); }, { passive: true, capture: true });
+  CK.scrolling = () => performance.now() - scrolled < 320;
   const FONTS = CK.FONTS = { gaegu: 'CK Gaegu', gamja: 'CK Gamja', pen: 'CK Pen', galmuri: 'CK Galmuri' };
   CK.fontStack = () => (FONTS[CK.S.font] ? `"${FONTS[CK.S.font]}", ` : '') + 'system-ui, "Pretendard", "Malgun Gothic", "Noto Sans CJK KR", sans-serif';
 
@@ -170,11 +174,13 @@
     const l = live.get(id); if (l) { l.el.classList.add('in'); }
     reorder(list); l && l.place(); store();
   };
+  // 떠 있는 위젯이 X 의 펼친 창과 겹치면 그동안 숨긴다
+  CK.avoid = k => { for (const l of live.values()) { if (l.it.dock) continue; const r = l.el.getBoundingClientRect(); l.el.classList.toggle('yield', !!k && r.left < k[2] && r.right > k[0] && r.top < k[3] && r.bottom > k[1]); } };
   CK.placeRack = r => { // r: 옆칸 자리, 없으면 숨긴다
     rack.hidden = !r; if (!r) return;
     for (const k of ['left', 'top', 'width', 'height']) { const v = Math.round(r[k]) + 'px'; if (rack.style[k] !== v) rack.style[k] = v; }
   };
-  const store = () => CK.local.set('widgets', { by: tab, items });
+  const store = () => CK.local.set('widgets', { by: tab, items: items.filter(i => !i.temp) }); // 잠깐 연 창은 이 탭에만 있다
   let storeT; const storeSoon = () => { clearTimeout(storeT); storeT = setTimeout(store, 250); };
   const clamp = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
 
@@ -194,13 +200,16 @@
   CK.addWidget = (type, data = {}, at = {}) => {
     const d = CK.types[type]; if (!d) return;
     const n = items.length % 6;
-    const it = { id: type + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), type, w: at.w || d.w, h: at.h || d.h, x: at.x ?? innerWidth - (at.w || d.w) - 90 - n * 26, y: at.y ?? 90 + n * 30, data };
+    const it = { id: type + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), type, w: at.w || d.w, h: at.h || d.h, x: at.x ?? (d.bare ? (innerWidth - (at.w || d.w)) / 2 + (n - 2) * 24 : innerWidth - (at.w || d.w) - 90 - n * 26), y: at.y ?? (d.bare ? (innerHeight - (at.h || d.h)) / 2 + (n - 2) * 20 : 90 + n * 30), data };
     if (at.dock && dockable(d)) it.dock = docked().length + 1;
+    if (at.temp) it.temp = true;
     items.push(it); show(it); store();
     if (it.dock) { if (at.first) CK.dockWidget(it.id, 0); rack.scrollTo({ top: at.first ? 0 : 1e6 }); }
     return it.id;
   };
   CK.widgets = () => items;
+  CK.raise = id => { const l = live.get(id); if (l && !l.it.dock) l.el.style.zIndex = ++top; if (l?.it.min) { l.it.min = false; l.el.classList.remove('min'); } };
+  CK.moveWidget = (id, p) => { const l = live.get(id); if (!l) return; if (l.it.dock) { l.it.dock = 0; l.el.classList.remove('in'); CK.layer.append(l.el); } Object.assign(l.it, p); CK.raise(id); l.place(); store(); };
   CK.replaceWidgets = list => {
     [...live.keys()].forEach(id => { const l = live.get(id); try { l.clean && l.clean(); } catch {} l.el.remove(); }); live.clear();
     items = list; [...items].sort((a, b) => (a.dock || 0) - (b.dock || 0)).forEach(show); store();
@@ -219,7 +228,7 @@
     const fold = CK.el('button', { type: 'button', 'aria-label': '접기', onclick: () => { it.min = !it.min; el.classList.toggle('min', it.min); fold.setAttribute('aria-label', it.min ? '펴기' : '접기'); store(); } }, CK.el('i', { class: 'ic-fold' }));
     const bar = CK.el('div', { class: 'w-bar' }, name, inout, !d.bare && fold, CK.el('button', { type: 'button', 'aria-label': d.name + ' 닫기', onclick: () => CK.removeWidget(it.id) }, CK.el('i', { class: 'ic-x' })));
     const grip = CK.el('div', { class: 'w-grip', 'aria-hidden': 'true' });
-    const el = CK.el('section', { class: `w w-${it.type}${d.bare ? ' bare' : ''}${it.min ? ' min' : ''}`, 'aria-label': d.name }, bar, body, grip);
+    const el = CK.el('section', { class: `w w-${it.type}${d.bare ? ' bare' : ''}${it.min ? ' min' : ''}`, 'aria-label': d.name, 'data-id': it.id }, bar, body, grip);
     const float = r => { it.dock = 0; it.x = r.left; it.y = r.top; el.classList.remove('in'); CK.layer.append(el); el.style.zIndex = ++top; place(); };
     const place = () => {
       label();
@@ -238,22 +247,26 @@
       const mv = m => { if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
         if (!moved && moving && it.dock) { const r = el.getBoundingClientRect(); it.w = Math.round(r.width); float(r); o.x = r.left; o.y = r.top; o.w = it.w; }
         moved = true; if (moving) rack.classList.toggle('drop', dockable(d) && over(m)); el.classList.add('drag'); fn(m.clientX - sx, m.clientY - sy, o); place(); };
-      const up = u => { rack.classList.remove('drop'); removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); el.classList.remove('drag'); if (moved && moving && dockable(d) && over(u)) CK.dockWidget(it.id, slot(u)); if (moved) { el.addEventListener('click', c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); setTimeout(() => el.dispatchEvent(new CustomEvent('ck-dragend'))); store(); } };
-      addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true);
+      const up = u => { rack.classList.remove('drop'); host.removeAttribute('data-drag'); removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); el.classList.remove('drag'); if (moved && moving && dockable(d) && over(u)) CK.dockWidget(it.id, slot(u)); if (moved) { el.addEventListener('click', c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); setTimeout(() => el.dispatchEvent(new CustomEvent('ck-dragend'))); store(); } };
+      host.setAttribute('data-drag', ''); addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
     };
     const move = e => { if (e.composedPath().some(n => n.matches && n.matches('button, input, textarea, select, a, [contenteditable], [data-nodrag]'))) return; e.preventDefault(); drag(e, (dx, dy, o) => { it.x = clamp(o.x + dx, 40 - it.w, innerWidth - 40); it.y = clamp(o.y + dy, 0, innerHeight - 36); }, true); };
     bar.addEventListener('pointerdown', move);
     if (d.bare) body.addEventListener('pointerdown', move);
     grip.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); drag(e, (dx, dy, o) => { it.w = o.w + dx; it.h = d.ratio && it.data.ratio ? (o.w + dx) / it.data.ratio : o.h + dy; }); });
+    const l = { el, place, it };
     const ctx = {
       data: it.data, id: it.id, el,
       save: p => { Object.assign(it.data, p); storeSoon(); },
       close: () => CK.removeWidget(it.id),
       title: t => { name.textContent = t; },
-      resize: (w, h) => { it.w = w; it.h = h; place(); storeSoon(); }
+      resize: (w, h) => { it.w = w; it.h = h; place(); storeSoon(); },
+      docked: () => !!it.dock,
+      // 옆칸에서는 내용만큼만 자리를 차지한다
+      fit: (max = 420) => { l.fit = max; if (!it.dock || it.min || !el.isConnected || !el.offsetWidth) return; body.style.flex = 'none'; const h = Math.min(max, bar.offsetHeight + body.scrollHeight + el.offsetHeight - el.clientHeight + parseFloat(getComputedStyle(bar).marginTop) * 2 + 2); body.style.flex = ''; if (Math.abs(h - it.h) > 3) { it.h = h; place(); storeSoon(); } }
     };
     (it.dock ? rack : CK.layer).append(el);
-    const l = { el, place, it }; live.set(it.id, l);
+    l.ctx = ctx; live.set(it.id, l);
     try { l.clean = d.make(body, ctx); } catch (e) { body.textContent = '이 위젯을 열지 못했어요.'; console.error('[촉감]', it.type, e); }
   }
   CK.restore = async () => {
@@ -262,21 +275,26 @@
     CK.local.watch('widgets', v => {
       if (!v || v.by === tab) return; // 다른 탭에서 바뀐 것만 따라간다
       const ids = new Set(v.items.map(i => i.id));
-      for (const [id, l] of live) if (!ids.has(id)) { try { l.clean && l.clean(); } catch {} l.el.remove(); live.delete(id); }
+      for (const [id, l] of live) if (!ids.has(id) && !l.it.temp) { try { l.clean && l.clean(); } catch {} l.el.remove(); live.delete(id); }
       const old = new Map(items.map(i => [i.id, i]));
+      const temps = items.filter(i => i.temp);
       items = v.items.map(n => {
         const o = old.get(n.id); if (!o) return n;
         const changed = JSON.stringify(o.data) !== JSON.stringify(n.data);
         Object.assign(o, n, { data: Object.assign(o.data, n.data) });
         const l = live.get(o.id);
-        if (l) { l.el.classList.toggle('in', !!o.dock); if (o.dock) rack.append(l.el); else if (l.el.parentNode !== CK.layer) CK.layer.append(l.el); l.place(); if (changed && document.hidden) { try { l.clean && l.clean(); } catch {} l.el.remove(); live.delete(o.id); } }
+        if (l) { l.el.classList.toggle('in', !!o.dock); if (o.dock) { if (l.el.parentNode !== rack) rack.append(l.el); } else if (l.el.parentNode !== CK.layer) CK.layer.append(l.el); l.place(); if (changed && document.hidden) { try { l.clean && l.clean(); } catch {} l.el.remove(); live.delete(o.id); } }
         return o;
       });
+      items.push(...temps);
+      // 순서가 달라졌을 때만 다시 꽂는다. 그냥 꽂으면 안쪽 창이 새로 고쳐진다.
+      const want = docked().map(i => live.get(i.id)?.el).filter(Boolean); if (want.some((e, i) => rack.children[i] !== e)) want.forEach(e => rack.append(e));
       items.forEach(show);
     });
     addEventListener('resize', () => live.forEach(l => l.place()));
   };
-  CK.relabel = () => live.forEach(l => l.place());
+  // 옆칸이 다시 보일 때, 숨어 있어 재지 못한 높이를 맞춘다
+  CK.relabel = () => live.forEach(l => { l.place(); if (l.fit) requestAnimationFrame(() => l.ctx.fit(l.fit)); });
   let vis = true;
   CK.toggleWidgets = v => { vis = v ?? !vis; CK.layer.classList.toggle('hush', !vis); return vis; };
 
@@ -294,7 +312,12 @@
   CK.css(`
   *{box-sizing:border-box}
   .layer,.toasts{font:14px/1.45 var(--ck-font);color:var(--ck-text);word-break:keep-all}
-  .layer{position:fixed;inset:0;pointer-events:none}
+  .layer{position:fixed;inset:0;right:auto;width:var(--vw,100%);pointer-events:none}
+  .field,.hint,small,.toast-t span,.mn span,.nt p{font-family:var(--ck-read)}
+  .rack.dim{opacity:.35}.rack.dim>.w{pointer-events:none}
+  .rack.away{opacity:0!important;pointer-events:none!important}.rack.away *{pointer-events:none!important}
+  .ck-wait{display:grid;justify-items:center;gap:8px;padding:16px 8px;color:var(--ck-muted);font-size:13px}.ck-wait>i{display:block}
+  :host([data-shy]) :is(.fr-img,.st-img,.nt img,.no-i){filter:blur(18px) saturate(.6);transition:filter .15s}:host([data-shy]) :is(.fr-stage,.w-sticker,.nt,.no-i):hover :is(.fr-img,.st-img,img),:host([data-shy]) .no-i:hover{filter:none}
   .layer.hush>.w{display:none}
   button,input,textarea,select{font:inherit;color:inherit}
   button{cursor:pointer}
@@ -324,6 +347,7 @@
   .w.drag,.w.drag .w-bar{cursor:grabbing}
   .w-name{flex:1;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .w-bar button{flex:none;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:9px;background:none;color:var(--ck-muted)}
+  @media (hover:hover){.w-bar button,.w-grip{opacity:0;transition:opacity .12s}.w:is(:hover,:focus-within) :is(.w-bar button,.w-grip){opacity:1}}
   .w-bar button:hover{background:var(--ck-well);color:var(--ck-text)}
   .ic-x,.ic-fold{display:block;width:12px;height:12px;position:relative}
   .ic-x::before,.ic-x::after,.ic-fold::before{content:"";position:absolute;left:0;top:5px;width:12px;height:2px;border-radius:2px;background:currentColor}
@@ -347,12 +371,14 @@
   :host([data-size=phone]) .rack.drawer{inset:auto 8px 8px 8px;width:auto;height:min(72vh,620px)}
   :host([data-size=phone]) .toasts{left:12px;right:12px;bottom:72px;justify-items:center}
   @media (hover:none){.w-bar button{width:38px;height:36px}.w-bar{height:42px}.w.min{height:42px!important}.w-grip{width:32px;height:32px}.w.bare .w-bar{opacity:1}.w.bare .w-grip{opacity:1}}
+  .w.yield{opacity:0;pointer-events:none!important}.w.yield *{pointer-events:none!important}
   .w.in{position:relative;flex:none;width:100%;transform:none;box-shadow:var(--ck-raise),0 0 0 1px var(--ck-line)}
   .w.in .w-grip{cursor:ns-resize}
   .w.in.bare{box-shadow:none}.w.in.bare .w-bar{top:4px;right:4px}
   .layer.hush .rack>.w{display:none}
   .ic-dock{display:block;width:14px;height:12px;border:2px solid currentColor;border-right-width:6px;border-radius:3px}
   .toasts{position:fixed;right:20px;bottom:20px;display:grid;gap:10px;justify-items:end;pointer-events:none}
+  :host([data-panel]) .toasts{right:auto;left:20px;justify-items:start}
   .toast{pointer-events:auto;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(360px,calc(100vw - 40px));padding:12px 16px;background:var(--ck-card);color:var(--ck-text);border-radius:min(var(--ck-round),18px);box-shadow:var(--ck-float)}
   .toast.go{cursor:pointer}
   .toast img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}

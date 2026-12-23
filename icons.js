@@ -91,7 +91,7 @@
       if (l) css += `${a}>*{display:none!important}${a}{background:url("${l}") center/contain no-repeat;transform:scale(1.35)}`;
       else if (SH[CK.S.logo]) css += `${a}>*{display:none!important}${a}{background:var(--ck-ink,currentColor);-webkit-mask:${CK.shapeUrl(CK.S.logo)} center/contain no-repeat}`;
     }
-    if (SH[CK.S.loader]) { const p = '[role="progressbar"]:not([data-testid]) svg'; css += `${p}>*{display:none!important}${p}{background:var(--ck-ink,currentColor);-webkit-mask:${CK.shapeUrl(CK.S.loader)} center/contain no-repeat}`; }
+    css += CK.loaderCss();
     return css;
   };
 })();

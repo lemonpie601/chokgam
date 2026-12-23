@@ -55,6 +55,7 @@
       seen.add(key);
       if (seen.size > 800) seen.delete(seen.values().next().value);
       if (!themed() || document.hidden || !card.hasAttribute('data-ck-card')) continue;
+      if (!CK.S.enterScroll && CK.scrolling()) continue; // 읽으며 내리는 중에는 조용히 나타난다
       const a = enter(card, id, Math.min(n++, 6) * 40);
       if (!a) continue;
       entering.set(card, a);
@@ -106,6 +107,7 @@
   const drain = () => { cur = box = null; cancelAnimationFrame(raf); raf = 0; hov.forEach(s => s.anim.cancel()); hov.clear(); };
   addEventListener('pointermove', e => {
     const id = opt('hoverAnim');
+    if (CK.scrolling()) return release(); // 가만둔 커서 밑으로 글이 지나갈 때는 반응하지 않는다
     if (id === 'none' || down || e.buttons || e.pointerType === 'touch' || still.matches || !themed()) return;
     // 움직이지 않는 바깥 상자로 판단해야 카드가 밀려나도 떨리지 않는다
     const wrap = e.target.closest?.('[data-ck-wrap]');

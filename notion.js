@@ -6,10 +6,10 @@
   CK.register('notion', {
     name: '노션 그림', w: 320, h: 400, minW: 240, minH: 200,
     make(body, ctx) {
-      let dead = false, io; const say = t => body.replaceChildren(el('p', { class: 'hint' }, t));
+      let dead = false, io;
       const fail = e => !dead && body.replaceChildren(el('p', { class: 'hint' }, e.message), el('div', { class: 'btns' }, el('button', { type: 'button', class: 'btn', onclick: start }, '다시 해 보기'), el('button', { type: 'button', class: 'btn soft', onclick: () => CK.ask({ t: 'options' }) }, '연결 설정')));
       async function start() {
-        ctx.title('노션 그림'); say('노션을 확인하고 있어요.');
+        ctx.title('노션 그림'); body.replaceChildren(CK.wait('노션을 확인하고 있어요.'));
         try {
           if (!(await ask('status')).ok) return body.replaceChildren(el('p', { class: 'hint' }, '노션을 한 번만 연결하면 페이지 속 그림을 여기서 바로 꺼내 쓸 수 있어요.'), el('button', { type: 'button', class: 'btn', onclick: () => CK.ask({ t: 'options' }) }, '노션 연결하기'), el('button', { type: 'button', class: 'txt', onclick: start }, '연결했어요'));
           ctx.data.page ? show(ctx.data.page) : find('');
@@ -20,7 +20,7 @@
         const list = el('div', { class: 'no-list' }), inp = el('input', { class: 'field', placeholder: '페이지 이름 찾기', 'aria-label': '노션 페이지 이름', value: q });
         let t; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(load, 350); });
         const load = async () => {
-          const want = inp.value; list.replaceChildren(el('p', { class: 'hint' }, '찾고 있어요.'));
+          const want = inp.value; list.replaceChildren(CK.wait('찾고 있어요.'));
           try {
             const r = await ask('search', { q: want }); if (dead || want !== inp.value) return;
             list.replaceChildren(...(r.items.length ? r.items.map(p => el('button', { type: 'button', class: 'no-p', onclick: () => show(p) }, p.title, el('small', {}, p.kind === 'page' ? '페이지' : '표')))
@@ -30,7 +30,7 @@
         body.replaceChildren(inp, list); load();
       }
       async function show(p) {
-        ctx.save({ page: p }); ctx.title(p.title); say('그림을 모으고 있어요.');
+        ctx.save({ page: p }); ctx.title(p.title); body.replaceChildren(CK.wait('그림을 모으고 있어요.'));
         let r; try { r = await ask('images', { id: p.id, kind: p.kind }); } catch (e) { return fail(e); }
         if (dead) return;
         io && io.disconnect();
@@ -47,7 +47,7 @@
       const beside = w => { const r = ctx.el.getBoundingClientRect(); return { x: Math.round(r.left > w + 24 ? r.left - w - 16 : r.right + 16), y: Math.max(20, Math.round(r.top)) }; };
       function use(i, b) {
         body.querySelector('.no-use')?.remove();
-        const go = async fn => { menu.replaceChildren('가져오는 중이에요.'); try { const d = await ask('file', { url: i.url }), id = await CK.images.add(await toFile(d.data, i.name)); await fn(id); menu.remove(); } catch (e) { menu.replaceChildren(e.message); } };
+        const go = async fn => { menu.replaceChildren(CK.wait('가져오는 중')); try { const d = await ask('file', { url: i.url }), id = await CK.images.add(await toFile(d.data, i.name)); await fn(id); menu.remove(); } catch (e) { menu.replaceChildren(e.message); } };
         const it = (t, fn) => el('button', { type: 'button', class: 'btn soft', onclick: () => go(fn) }, t);
         const menu = el('div', { class: 'no-use' },
           it('스티커로', async id => { const f = await CK.images.info(id); const w = 220; CK.addWidget('sticker', { img: id, ratio: f.w / f.h }, { w, h: Math.round(w * f.h / f.w), ...beside(w) }); }),

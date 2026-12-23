@@ -2,8 +2,18 @@
 @font-face { font-family: "CK Gaegu"; src: url("chrome-extension://__MSG_@@extension_id__/fonts/gaegu-bold.woff2"); font-weight: 700; size-adjust: 119%; }
 @font-face { font-family: "CK Gamja"; src: url("chrome-extension://__MSG_@@extension_id__/fonts/gamja.woff2"); size-adjust: 118%; }
 @font-face { font-family: "CK Pen"; src: url("chrome-extension://__MSG_@@extension_id__/fonts/pen.woff2"); size-adjust: 132%; }
-@font-face { font-family: "CK Galmuri"; src: url("chrome-extension://__MSG_@@extension_id__/fonts/galmuri.woff2"); size-adjust: 94%; }
-html[data-ck-font] #react-root :is([dir], span, input, textarea, [role="textbox"], a, button) { font-family: var(--ck-font) !important; }
+@font-face { font-family: "CK Galmuri"; src: url("chrome-extension://__MSG_@@extension_id__/fonts/galmuri.woff2"); font-weight: 400; size-adjust: 94%; }
+@font-face { font-family: "CK Galmuri"; src: url("chrome-extension://__MSG_@@extension_id__/fonts/galmuri-bold.woff2"); font-weight: 700; size-adjust: 94%; }
+/* 글꼴: 이름, 메뉴, 단추에만 쓰는 게 기본이다. 본문까지 바꾸면 작은 글자의 획이 뭉개져 오래 읽기 힘들다. */
+html[data-ck-font] :is(header[role="banner"], [data-ck-nav], [data-testid="User-Name"], [data-testid="sidebarColumn"], [role="tablist"], [role="menu"], [data-testid="tweetButton"], [data-testid="tweetButtonInline"], [data-testid$="-follow"], [data-testid="UserName"], h1, h2) :is([dir], span, a, button), html[data-ck-font] .ck-burger { font-family: var(--ck-font) !important; }
+html[data-ck-fontall] #react-root :is([dir], span, input, textarea, [role="textbox"], a, button) { font-family: var(--ck-font) !important; }
+html[data-ck-theme] [data-testid="tweetText"] { line-height: 1.5 !important; }
+
+/* 사진 가리기: 올려 보면 보인다 */
+html[data-ck-shy] :is([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid^="card.layout"][data-testid$="media"], a[href$="/header_photo"]) { filter: blur(24px) saturate(.6) !important; transition: filter .15s !important; }
+html[data-ck-shy] :is([data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid^="card.layout"][data-testid$="media"], a[href$="/header_photo"]):is(:hover, :focus-within) { filter: none !important; }
+html[data-ck-shy][data-ck-new] [data-ck-card] :is(video, img):not([data-post-avatar] img) { filter: blur(24px) saturate(.6); transition: filter .15s; }
+html[data-ck-shy][data-ck-new] [data-ck-card] :is(video, img):not([data-post-avatar] img):hover { filter: none; }
 
 /* 바탕: 색은 html, 무늬와 그림은 body::before */
 html:is([data-ck-theme], [data-ck-bg]) { background-color: var(--ck-page, Canvas) !important; }
@@ -88,7 +98,7 @@ html[data-ck-theme="comic"] [data-testid="tweetPhoto"] { outline: 2.5px solid va
 /* 옛날 창: 글마다 제목 줄 */
 html[data-ck-theme="retro"] [data-ck-card]:not([data-ck-card~="prev"]) { padding: 30px 3px 3px; }
 html[data-ck-theme="retro"] [data-ck-card]:not([data-ck-card~="prev"])::before { content: attr(data-ck-name); position: absolute; left: 4px; right: 4px; top: 4px; height: 25px; padding: 0 70px 0 9px; box-sizing: border-box; background: var(--ck-ink); color: var(--ck-onink); font: 700 13px/25px var(--ck-font, system-ui), sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
-html[data-ck-theme="retro"] [data-ck-card]:not([data-ck-card~="prev"])::after { content: ""; position: absolute; right: 8px; top: 8px; width: 58px; height: 17px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='58' height='17'%3E%3Cg fill='%23d9dcdf' stroke='%23222' %3E%3Cpath d='M.5.5h17v16H.5zM20.5.5h17v16h-17zM40.5.5h17v16h-17z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23222' stroke-width='2'%3E%3Cpath d='M4 12.5h7M24.5 4.5h9v8h-9zM45 4.5l8 8M53 4.5l-8 8'/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-ck-theme="retro"] [data-ck-card]:not([data-ck-card~="prev"])::after { content: ""; position: absolute; right: 0; top: 2px; width: 74px; height: 29px; cursor: pointer; background: 50% 50% / 58px 17px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='58' height='17'%3E%3Cg fill='%23d9dcdf' stroke='%23222' %3E%3Cpath d='M.5.5h17v16H.5zM20.5.5h17v16h-17zM40.5.5h17v16h-17z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23222' stroke-width='2'%3E%3Cpath d='M4 12.5h7M24.5 4.5h9v8h-9zM45 4.5l8 8M53 4.5l-8 8'/%3E%3C/g%3E%3C/svg%3E"); }
 
 /* 도트 */
 html[data-ck-theme="pixel"] :is([data-ck-wrap], [data-ck-compose]) { padding-left: 16px; padding-right: 16px; }
@@ -156,9 +166,9 @@ html:is([data-ck-theme="brutal"], [data-ck-theme="candy"], [data-ck-theme="aero"
 
 /* 옆칸 */
 html[data-ck-theme] [data-ck-searchbar] { background-color: transparent !important; }
-html[data-ck-theme] form[role="search"] > div > div { background-color: var(--ck-well) !important; border-color: transparent !important; box-shadow: var(--ck-sink); }
-html[data-ck-theme] form[role="search"] > div > div > div { border-color: transparent !important; }
-html[data-ck-theme] form[role="search"]:focus-within > div > div { outline: 2px solid var(--ck-ink); outline-offset: 1px; }
+html[data-ck-theme] form[role="search"] > div:first-child > div { background-color: var(--ck-well) !important; border-color: transparent !important; box-shadow: var(--ck-sink); }
+html[data-ck-theme] form[role="search"] > div:first-child > div > div { border-color: transparent !important; }
+html[data-ck-theme] form[role="search"]:focus-within > div:first-child > div { outline: 2px solid var(--ck-ink); outline-offset: 1px; }
 
 /* 왼쪽 메뉴 */
 [data-ck-away] { display: none !important; }
@@ -269,6 +279,15 @@ html[data-ck-mini] main { align-items: center !important; }
 }
 @media (hover: none) { .ck-pin { opacity: .75; width: 36px; height: 36px; } }
 
+/* 스크롤 막대. 페이지 것은 scroll.js 가 그리고, 여기서는 원래 막대를 지운다. */
+html[data-ck-nobar] { scrollbar-width: none !important; margin-right: 0 !important; } html[data-ck-nobar]::-webkit-scrollbar { display: none; }
+html[data-ck-bars] :is(header[role="banner"], header[role="banner"] *) { scrollbar-width: none !important; } html[data-ck-bars] header[role="banner"] *::-webkit-scrollbar { display: none; }
+html[data-ck-bars] body *::-webkit-scrollbar { width: 14px; height: 14px; }
+html[data-ck-bars] body *::-webkit-scrollbar-button, html[data-ck-bars] body *::-webkit-scrollbar-corner { display: none; width: 0; height: 0; background: none; }
+html[data-ck-bars] body *::-webkit-scrollbar-track { background: transparent; }
+html[data-ck-bars] body *::-webkit-scrollbar-thumb { min-height: 44px; min-width: 44px; border: 2px solid transparent; border-radius: 9px; background: var(--ck-sbi) center / 9px no-repeat padding-box, linear-gradient(var(--ck-fill, var(--ck-sbf)) 0 0) padding-box; }
+html[data-ck-bar="icon"] :is([data-testid="GrokDrawer"], [data-testid="chat-drawer-root"]) { translate: -18px 0; }
+
 /* 떼기 단추 */
 .ck-pin { position: absolute; right: 46px; top: 9px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--ck-muted, GrayText); opacity: 0; cursor: pointer; z-index: 1; }
 .ck-pin::before { content: ""; display: block; width: 18px; height: 18px; margin: auto; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 4h16v10l-6 6H4zM14 20v-6h6M8 9h8M8 13h3'/%3E%3C/svg%3E") center/contain no-repeat; }
@@ -279,3 +298,79 @@ article:is(:hover, :focus-within) > .ck-pin { opacity: 1; }
 /* AI 표기를 켜는 잠깐 동안 창이 번쩍이지 않게 */
 html[data-ck-busy] [role="dialog"]:has(input[role="switch"]) { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) { html[data-ck-theme="postit"] [data-ck-card="card"], html[data-ck-theme="polaroid"] [data-ck-card="card"] { transition: none; } }
+
+/* 메뉴는 보이는 알약만큼만 눌린다. X 는 줄 전체가 눌려서 빈 곳을 눌러도 화면이 넘어간다. */
+html[data-ck-theme] [data-ck-navroot] > :is(a, button) { pointer-events: none; }
+html[data-ck-theme] [data-ck-navroot] > :is(a, button) > :is(div, span) { pointer-events: auto; }
+
+/* 옛날 창: 접은 글과 치운 글 */
+html[data-ck-theme="retro"] [data-ck-card][data-ck-shut="fold"] { height: 33px; padding: 0 !important; overflow: hidden; cursor: pointer; }
+html[data-ck-theme="retro"] [data-ck-card][data-ck-shut="fold"] > * { display: none !important; }
+html[data-ck-theme="retro"] [data-ck-card~="prev"][data-ck-shut], html[data-ck-theme="retro"] [data-ck-card][data-ck-shut="gone"] { display: none !important; }
+html[data-ck-theme="retro"] [data-ck-wrap~="prev"][data-ck-shut], html[data-ck-theme="retro"] [data-ck-wrap][data-ck-shut="gone"] { padding: 0 !important; }
+
+html[data-ck-theme] { --ck-mark: var(--ck-ink); }
+html[data-ck-theme]:is([data-theme="dark"], [style*="color-scheme: dark"]) { --ck-mark: oklch(from var(--ck-ink) .5 c h); }
+html[data-ck-theme] [data-testid="tweetPhoto"] { background-color: var(--ck-well); }
+
+/* 사진 테두리. 그림을 가리는 장식은 마우스를 올리면 비켜난다. */
+html[data-ck-photo] [data-ck-media] { border-color: var(--ck-line) !important; }
+html[data-ck-photo]:not([data-ck-photo="none"]) [data-ck-media="photo"]::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; transition: opacity .15s; }
+html[data-ck-photo] [data-ck-media="photo"]:hover::after { opacity: 0; }
+html[data-ck-photo="none"] [data-ck-media="photo"] { border-color: transparent !important; }
+html[data-ck-photo="line"] [data-ck-media] { border-radius: min(var(--ck-round), 16px) !important; }
+html[data-ck-photo="soft"] [data-ck-media] { border-radius: max(var(--ck-round), 22px) !important; border-color: transparent !important; }
+html[data-ck-photo="bold"] [data-ck-media] { border-radius: min(var(--ck-round), 8px) !important; border-color: var(--ck-text) !important; }
+html[data-ck-photo="bold"] [data-ck-media="photo"]::after { box-shadow: inset 0 0 0 3px var(--ck-text); }
+html[data-ck-photo="bold"] [data-ck-media="photo"]:hover::after { opacity: 1; }
+html[data-ck-photo="print"] [data-ck-media] { border-radius: 2px !important; border-color: #fff !important; box-shadow: 0 2px 7px rgb(0 0 0 / .28); }
+html[data-ck-photo="print"] [data-ck-media="photo"]::after { box-shadow: inset 0 0 0 8px #fff; }
+html[data-ck-photo="mat"] [data-ck-media] { border-radius: 4px !important; border-color: var(--ck-ink) !important; }
+html[data-ck-photo="mat"] [data-ck-media="photo"]::after { box-shadow: inset 0 0 0 4px var(--ck-ink), inset 0 0 0 12px var(--ck-card), inset 0 0 0 13px var(--ck-line); }
+html[data-ck-photo="tape"] [data-ck-media] { border-radius: 3px !important; }
+html[data-ck-photo="tape"] [data-ck-media="photo"]::after { --t: color-mix(in srgb, var(--tape, var(--ck-note1, var(--ck-fill))) 88%, transparent);
+  background: linear-gradient(135deg, #0000 17px, var(--t) 17.5px 38px, #0000 38.5px) 0 0 / 60px 60px no-repeat, linear-gradient(-45deg, #0000 17px, var(--t) 17.5px 38px, #0000 38.5px) 100% 100% / 60px 60px no-repeat; }
+html[data-ck-photo="corner"] [data-ck-media] { border-radius: 2px !important; }
+html[data-ck-photo="corner"] [data-ck-media="photo"]::after { --t: var(--ck-ink);
+  background: linear-gradient(135deg, var(--t) 21px, #0000 21.5px) 0 0 / 50% 50% no-repeat, linear-gradient(-135deg, var(--t) 21px, #0000 21.5px) 100% 0 / 50% 50% no-repeat, linear-gradient(45deg, var(--t) 21px, #0000 21.5px) 0 100% / 50% 50% no-repeat, linear-gradient(-45deg, var(--t) 21px, #0000 21.5px) 100% 100% / 50% 50% no-repeat; }
+html[data-ck-photo="stamp"] [data-ck-media="photo"] { border-color: transparent !important; border-radius: 0 !important; -webkit-mask: linear-gradient(#000 0 0) 50% / calc(100% - 12px) calc(100% - 12px) no-repeat, radial-gradient(circle 4.5px, #0000 94%, #000) -7px -7px / 14px 14px round; }
+html[data-ck-photo="stamp"] [data-ck-media="photo"]::after { box-shadow: inset 0 0 0 11px #fff; }
+html[data-ck-photo="stamp"] [data-ck-media="photo"]:hover::after { opacity: 1; }
+html[data-ck-photo="film"] [data-ck-media] { border-radius: 4px !important; border-color: #17181a !important; }
+html[data-ck-photo="film"] [data-ck-media="photo"]::after { --h: repeating-linear-gradient(90deg, #17181a 0 7px, #e9eaec 7px 16px, #17181a 16px 21px); background: var(--h) 0 5px / 100% 8px no-repeat, var(--h) 0 calc(100% - 5px) / 100% 8px no-repeat, linear-gradient(#17181a 0 0) 0 0 / 100% 18px no-repeat, linear-gradient(#17181a 0 0) 0 100% / 100% 18px no-repeat; }
+html[data-ck-theme] [data-ck-quote] { border-color: var(--ck-line) !important; border-radius: min(var(--ck-round), 18px) !important; background-color: color-mix(in srgb, var(--ck-well) 45%, transparent); }
+html[data-ck-theme] [data-ck-quote]:hover { background-color: var(--ck-well) !important; }
+
+/* 글쓰기에 붙인 그림의 단추 */
+html[data-ck-theme] [data-testid="attachments"] button { background-color: var(--ck-fill) !important; border-color: transparent !important; backdrop-filter: none !important; }
+html[data-ck-theme] [data-testid="attachments"] button :is(div, span, svg) { color: var(--ck-onfill) !important; }
+
+/* 투표: 고르는 칸 */
+html[data-ck-theme] [data-testid="cardPoll"] [role="radio"] { min-height: 42px; border: 1px solid color-mix(in srgb, var(--ck-ink) 45%, transparent) !important; border-radius: min(var(--ck-round), 21px) !important; background-color: var(--ck-well) !important; justify-content: center; transition: background-color .12s, transform .12s; }
+html[data-ck-theme] [data-testid="cardPoll"] [role="radio"] :is(div, span) { color: var(--ck-ink) !important; }
+html[data-ck-theme] [data-testid="cardPoll"] [role="radio"]:is(:hover, :focus-visible) { background-color: var(--ck-fill) !important; }
+html[data-ck-theme] [data-testid="cardPoll"] [role="radio"]:is(:hover, :focus-visible) :is(div, span) { color: var(--ck-onfill) !important; }
+html[data-ck-theme] [data-testid="cardPoll"] [role="radio"]:active { transform: scale(.985); }
+html[data-ck-theme] [data-testid="cardPoll"] :is(li, [role="listitem"]) [style*="width"] { background-color: color-mix(in srgb, var(--ck-ink) 24%, transparent) !important; border-radius: min(var(--ck-round), 10px) !important; }
+/* 투표: 만드는 칸 */
+html[data-ck-theme] [data-ck-poll] { background-color: var(--ck-well) !important; border-color: transparent !important; border-radius: min(var(--ck-round), 20px) !important; overflow: hidden; }
+html[data-ck-theme] [data-ck-poll] div { border-color: color-mix(in srgb, var(--ck-ink) 18%, transparent) !important; }
+html[data-ck-theme] [data-ck-poll] :is(label, div:has(> select)) { background-color: var(--ck-card) !important; border-color: color-mix(in srgb, var(--ck-ink) 32%, transparent) !important; border-radius: min(var(--ck-round), 12px) !important; box-shadow: none !important; }
+html[data-ck-theme] [data-ck-poll] :is(label, div:has(> select)):focus-within { border-color: var(--ck-ink) !important; outline: 2px solid var(--ck-ink); outline-offset: -1px; }
+html[data-ck-theme] [data-ck-poll] :is(label, div:has(> select)):focus-within :is(div, span) { color: var(--ck-ink); }
+html[data-ck-theme] [data-ck-poll] :is(input, select) { color: var(--ck-text) !important; background-color: transparent; }
+html[data-ck-theme] [data-ck-poll] select option { background: var(--ck-card); color: var(--ck-text); }
+html[data-ck-theme] [data-ck-poll] svg { color: var(--ck-ink) !important; }
+html[data-ck-theme] [data-ck-poll] button:not([data-testid]) { background-color: var(--ck-card) !important; border: 1.5px dashed color-mix(in srgb, var(--ck-ink) 60%, transparent) !important; border-radius: min(var(--ck-round), 12px) !important; transition: transform .12s; }
+html[data-ck-theme] [data-ck-poll] button:not([data-testid]):hover { border-style: solid !important; transform: scale(1.04); }
+html[data-ck-theme] [data-ck-poll] [data-testid="addPollChoice"] { background-color: var(--ck-fill) !important; border-radius: min(var(--ck-round), 999px) !important; }
+html[data-ck-theme] [data-ck-poll] [data-testid="addPollChoice"] svg { color: var(--ck-onfill) !important; }
+html[data-ck-theme] [data-ck-poll] [data-testid="removePollButton"] { background-color: var(--ck-card); }
+
+/* 은은하게: 삐뚤게 붙이는 장식은 접어 둔다 */
+html[data-ck-deco="soft"] [data-ck-card], html[data-ck-deco="soft"][data-ck-theme] [data-ck-navroot] > * > :is(div, span) { rotate: 0deg !important; }
+
+/* 검색 목록 */
+html[data-ck-theme] form[role="search"] > div + div > div:has([role="listbox"]) { margin-top: 8px; background-color: var(--ck-card) !important; border: 1px solid var(--ck-line) !important; border-radius: min(var(--ck-round), 18px) !important; box-shadow: var(--ck-float) !important; }
+html[data-ck-theme] form[role="search"] [role="option"]:hover, html[data-ck-theme] form[role="search"] [role="option"][aria-selected="true"] { background-color: var(--ck-well) !important; }
+html[data-ck-mini] { scrollbar-width: thin; scrollbar-color: var(--ck-fill) transparent; }

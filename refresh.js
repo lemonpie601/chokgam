@@ -26,14 +26,17 @@
       let last = Date.now(), dead = false, busy = false;
       const shape = () => { const v = CK.S.loader || 'paw'; ic.replaceChildren(CK.shapeEl(CK.shapes[v] ? v : 'paw', 34)); };
       async function go() {
-        if (busy) return; busy = true; last = Date.now();
-        CK.playAnim(ic, 'coin'); await CK.refresh(); if (dead) return; busy = false; draw();
+        if (busy) return; busy = true; last = Date.now(); btn.classList.add('busy'); lab.textContent = '불러오는 중';
+        const top = () => $('[data-testid="cellInnerDiv"] article')?.closest('[data-testid="cellInnerDiv"]') && CK.postPath($('[data-testid="cellInnerDiv"] article')), a = top();
+        await CK.refresh(); // 글이 바뀌거나 X 의 고리가 사라질 때까지, 길어도 4초
+        for (let i = 0; i < 40 && !dead; i++) { await new Promise(r => setTimeout(r, 100)); if (i > 5 && (top() !== a || !$('[data-testid="primaryColumn"] [role="progressbar"]:not([data-testid]) svg'))) break; }
+        if (dead) return; busy = false; btn.classList.remove('busy'); draw(); CK.playAnim(ic, 'jump');
       }
       const draw = () => {
-        const n = fresh().n, t = n > 0 ? `새 글 ${n}개` : n < 0 ? '새 글이 있어요' : '새 글 기다리는 중';
+        if (busy) return; const n = fresh().n, t = n > 0 ? `새 글 ${n}개` : n < 0 ? '새 글이 있어요' : '새 글 기다리는 중';
         if (lab.textContent !== t) { lab.textContent = t; btn.setAttribute('aria-label', t + ', 새로고침'); num.textContent = n > 0 ? (n > 99 ? '99+' : n) : ''; num.hidden = !(n > 0); if (n) CK.playAnim(ic, 'jump'); }
       };
-      shape(); draw();
+      shape(); draw(); requestAnimationFrame(() => ctx.fit());
       let sh = CK.S.loader; const off = CK.on(() => { if (sh !== CK.S.loader) { sh = CK.S.loader; shape(); } });
       const tick = setInterval(() => {
         if (document.hidden) return; draw();

@@ -3,12 +3,12 @@
   const DEFAULTS = {
     theme: 'flat', tint: '#8b7bc0', round: 16, depth: 60, gap: 10, font: '',
     pattern: 'none', patSize: 100, patStrong: 50, bgImage: '', bgDim: 25, bgBlur: 0,
-    icons: {}, logo: '', loader: '',
+    icons: {}, logo: '', loader: '', bar: 'icon', barIcon: '', css: '', photo: 'auto', loadAnim: 'walk', deco: 'soft', concept: '', winMode: 'in',
     avatar: '', cursor: '', navStyle: 'clear', navHover: 'hop', navBurger: true, navHide: {}, iconHover: 'beat', avHover: 'jelly',
     enterAnim: 'rise', hoverAnim: 'lift', btnAnim: 'press', pageAnim: 'fade', bgMove: 'none', widgetAnim: 'pop',
-    likeAnim: 'pop', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', animSpeed: 100, fxRing: false, fxCount: 14, fxSize: 100, fxSpread: 100,
+    fxStyle: 'float', likeAnim: 'soft', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', animSpeed: 100, fxRing: false, fxCount: 14, fxSize: 100, fxSpread: 100,
     side: true, hideTrends: true, hideFollow: true, hideFloat: false, hidePremium: false,
-    readable: false, ai: true, preview: true, pin: true, mention: false, dock: true, boardOn: true,
+    readable: false, fontAll: false, shy: false, enterScroll: false, ai: true, preview: true, pin: true, mention: false, dock: true, boardOn: true,
     fxLike: 'heart', fxRt: 'star', fxClick: 'off', fxTrail: 'off', fxFall: 'off', fxFallAmount: 30, fxPost: true, fxImage: ''
   };
   const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;

@@ -1,6 +1,6 @@
 // 내보내기, 불러오기. 파일 내용은 믿지 않고 아는 모양만 골라 받는다.
 (() => {
-  const D = Chokgam.DEFAULTS, LOOK = ['theme', 'tint', 'round', 'depth', 'gap', 'font', 'pattern', 'patSize', 'patStrong', 'icons', 'logo', 'loader', 'avatar', 'cursor', 'navStyle', 'navHover', 'iconHover', 'avHover', 'enterAnim', 'hoverAnim', 'btnAnim', 'pageAnim', 'bgMove', 'widgetAnim', 'likeAnim', 'rtAnim', 'bmAnim', 'replyAnim', 'animSpeed', 'fxRing', 'fxLike', 'fxRt', 'fxClick', 'fxTrail', 'fxFall', 'fxFallAmount', 'fxCount', 'fxSize', 'fxSpread', 'fxPost', 'bgImage', 'bgDim', 'bgBlur', 'fxImage'];
+  const D = Chokgam.DEFAULTS, LOOK = ['theme', 'tint', 'round', 'depth', 'gap', 'font', 'fontAll', 'enterScroll', 'pattern', 'patSize', 'patStrong', 'icons', 'logo', 'loader', 'bar', 'barIcon', 'css', 'photo', 'loadAnim', 'deco', 'concept', 'avatar', 'cursor', 'navStyle', 'navHover', 'iconHover', 'avHover', 'enterAnim', 'hoverAnim', 'btnAnim', 'pageAnim', 'bgMove', 'widgetAnim', 'likeAnim', 'rtAnim', 'bmAnim', 'replyAnim', 'animSpeed', 'fxRing', 'fxStyle', 'fxLike', 'fxRt', 'fxClick', 'fxTrail', 'fxFall', 'fxFallAmount', 'fxCount', 'fxSize', 'fxSpread', 'fxPost', 'bgImage', 'bgDim', 'bgBlur', 'fxImage'];
   const ID = /^[a-z0-9_-]{0,40}$/i, IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
   CK.lookOf = () => Object.fromEntries(LOOK.map(k => [k, k === 'icons' ? { ...CK.S.icons } : CK.S[k]]));
   function clean(s, keys = Object.keys(D)) {
@@ -12,17 +12,52 @@
       if (typeof v !== typeof d) continue;
       if (typeof v === 'number') { if (Number.isFinite(v)) o[k] = Math.min(400, Math.max(0, v)); }
       else if (k === 'tint') { if (/^#[0-9a-f]{6}$/i.test(v)) o[k] = v; }
-      else if (typeof v === 'boolean' || (k === 'logo' ? /^(img:)?[a-z0-9_-]{0,40}$/i.test(v) : ID.test(v))) o[k] = v;
+      else if (typeof v === 'boolean' || (k === 'logo' || k === 'barIcon' ? /^(img:)?[a-z0-9_-]{0,40}$/i.test(v) : ID.test(v))) o[k] = v;
     }
     return o;
   }
+  /* 지난 모습: 겉모습을 바꾸면 바꾸기 직전 모습을 쌓아 둔다. 슬라이더를 끄는 동안은 한 번만. */
+  let past = [], lastPush = 0; const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  CK.local.get('past', []).then(v => { past = [...v, ...past].slice(-12); });
+  const rawSet = CK.set; let undoing = false;
+  CK.set = (k, v) => {
+    if (CK.paused) CK.pause(false);
+    const o = typeof k === 'object' ? k : { [k]: v };
+    if (!undoing && Object.keys(o).some(x => LOOK.includes(x) && !same(o[x], CK.S[x]))) {
+      const now = Date.now();
+      if (now - lastPush > 1200) { past.push(CK.lookOf()); past = past.slice(-12); CK.local.set('past', past); }
+      lastPush = now;
+    }
+    rawSet(o);
+  };
+  CK.canUndo = () => past.length > 0;
+  CK.undoLook = () => { const p = past.pop(); if (!p) return; CK.toasts.querySelector('[data-key="concept"]')?.remove(); undoing = true; CK.set(clean(p, LOOK)); undoing = false; lastPush = 0; CK.local.set('past', past); };
+
+  /* 원래 X 보기: 저장하지 않고 이 탭에서만 잠깐 벗는다 */
+  let kept = null;
+  CK.pause = on => {
+    if (on === !!CK.paused) return;
+    CK.paused = on;
+    if (on) { kept = { ...CK.S }; Object.assign(CK.S, { theme: 'off', pattern: 'none', bgImage: '', icons: {}, logo: '', loader: '', cursor: '', avatar: '', font: '', side: false, bar: 'none', hideTrends: false, hideFollow: false, hideFloat: false, hidePremium: false, navHide: {}, navBurger: false, navHover: 'none', iconHover: 'none', avHover: 'none', fxFall: 'off', fxTrail: 'off', pin: false, boardOn: false }); }
+    else if (kept) { Object.assign(CK.S, kept); kept = null; }
+    CK.toggleWidgets(!on); CK.emit();
+  };
+
+  /* 움직임 한 번에 고르기 */
+  CK.moods = {
+    calm: ['잔잔하게', '읽는 데 집중. 누를 때만 살짝 움직여요.', { enterAnim: 'none', enterScroll: false, hoverAnim: 'none', navHover: 'hop', iconHover: 'none', avHover: 'none', btnAnim: 'press', pageAnim: 'none', widgetAnim: 'pop', bgMove: 'none', fxClick: 'off', fxTrail: 'off', fxFall: 'off', fxRing: false }],
+    normal: ['적당히', '손이 닿는 곳만 반응해요.', { enterAnim: 'rise', enterScroll: false, hoverAnim: 'lift', navHover: 'hop', iconHover: 'beat', avHover: 'jelly', btnAnim: 'press', pageAnim: 'fade', widgetAnim: 'pop', bgMove: 'none', fxClick: 'off', fxTrail: 'off', fxFall: 'off', fxRing: false }],
+    party: ['신나게', '스크롤할 때도, 누를 때도 전부 움직여요.', { enterAnim: 'swing', enterScroll: true, hoverAnim: 'tilt', navHover: 'burst', iconHover: 'boing', avHover: 'coin', btnAnim: 'jelly', pageAnim: 'curtain', widgetAnim: 'swing', bgMove: 'drift', fxClick: 'sparkle', fxTrail: 'off', fxRing: true }]
+  };
+
   // 저장된 값 속에서 실제로 쓰는 그림 번호만 찾는다
   const used = (o, all) => { const t = JSON.stringify(o); return all.filter(i => t.includes(i.id)); };
   CK.exportFile = async full => {
     const all = await CK.images.list(), look = CK.lookOf();
     const out = { app: 'chokgam', v: 1, kind: full ? 'all' : 'look', at: new Date().toISOString(), settings: full ? { ...CK.S } : look };
-    if (full) { out.widgets = CK.widgets(); out.board = await CK.local.get('board', null); out.concepts = await CK.local.get('mine', []); out.kaomoji = await CK.local.get('kaomoji', null); out.fonts = await CK.fonts.dump(); }
-    const list = full ? all : used(look, all);
+    if (full) { out.widgets = CK.widgets(); out.board = await CK.local.get('board', null); out.concepts = await CK.local.get('mine', []); out.kaomoji = await CK.local.get('kaomoji', null); out.fonts = await CK.fonts.dump(); out.cssdocs = CK.design.docs(); out.arts = CK.design.arts(); }
+    else if (look.css) out.cssdocs = CK.design.docs().filter(d => d.id === look.css);
+    const list = full ? all : used([look, out.cssdocs || []], all);
     out.images = await Promise.all(list.map(async i => ({ ...i, data: await CK.images.url(i.id) })));
     const d = new Date(), name = `촉감_${full ? '전체' : '모습'}_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
     const u = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' })), a = CK.el('a', { href: u, download: name });
@@ -62,6 +97,7 @@
       if (j.kaomoji && typeof j.kaomoji === 'object') await CK.local.set('kaomoji', small(j.kaomoji));
       await CK.fonts.restore(j.fonts);
     }
+    await CK.design.restore(j.cssdocs, j.kind === 'all' ? j.arts : null);
     CK.toast({ title: '불러왔어요.', action: '되돌리기', ms: 12000, onaction: async () => {
       CK.set(before.look);
       if (j.kind === 'all') { CK.replaceWidgets(before.widgets); await CK.local.set('board', { ...(before.board || { back: [], front: [] }), by: 'import' }); await CK.local.set('mine', before.mine); }

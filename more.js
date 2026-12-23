@@ -85,7 +85,7 @@
 
   // ---------- 컨셉 ----------
   // patterns.js의 base와 같은 키. 거기에 키가 늘면 여기도 맞춘다
-  const base = { pattern: 'none', patSize: 100, patStrong: 50, bgImage: '', font: '', icons: {}, logo: '', fxFall: 'off', fxClick: 'off', fxTrail: 'off', fxLike: 'heart', fxRt: 'star', round: 22, depth: 60, gap: 12, loader: '', avatar: '', cursor: '', enterAnim: 'rise', hoverAnim: 'none', btnAnim: 'press', pageAnim: 'fade', bgMove: 'none', widgetAnim: 'pop', likeAnim: 'pop', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', fxRing: false };
+  const base = { pattern: 'none', patSize: 100, patStrong: 50, bgImage: '', font: '', icons: {}, logo: '', fxFall: 'off', fxClick: 'off', fxTrail: 'off', fxLike: 'heart', fxRt: 'star', round: 22, depth: 60, gap: 12, loader: '', avatar: '', cursor: '', enterAnim: 'rise', hoverAnim: 'none', btnAnim: 'press', pageAnim: 'fade', bgMove: 'none', widgetAnim: 'pop', likeAnim: 'soft', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', fxRing: false };
   const add = (id, name, theme, tint, o) => { CK.concepts[id] = { name, set: { ...base, theme, tint, ...o } }; };
 
   add('rosegarden', '장미 정원', 'lace', '#b8485f', { pattern: 'rosegarden', patStrong: 45, avatar: 'flower', cursor: 'rose', enterAnim: 'unfold', hoverAnim: 'lift', likeAnim: 'beat', loader: 'rose', logo: 'rose', icons: { like: 'rose', bookmark: 'leaf' }, fxLike: 'petal', fxRt: 'leaf', fxFall: 'petal', bgMove: 'sway', round: 18, gap: 18 });

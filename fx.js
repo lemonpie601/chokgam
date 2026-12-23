@@ -134,7 +134,7 @@
 
   /* ---------- 캔버스와 알갱이 ---------- */
   let cv = null, g = null, W = 0, H = 0, dpr = 1;
-  const pool = Array.from({ length: CAP }, () => ({ mode: 0, shape: '', v: 0, x: 0, y: 0, vx: 0, vy: 0, g: 0, drag: 0, rot: 0, vr: 0, size: 0, age: 0, life: 0, ph: 0, vph: 0, sway: 0 }));
+  const pool = Array.from({ length: CAP }, () => ({ mode: 0, shape: '', v: 0, x: 0, y: 0, vx: 0, vy: 0, g: 0, drag: 0, rot: 0, vr: 0, size: 0, age: 0, life: 0, ph: 0, vph: 0, sway: 0, turn: 0, fade: 0, grow: 0 }));
   let n = 0, falling = 0, raf = 0, last = 0;
   const flights = [], rains = [];
   let fallShape = null, fallAmount = 30, fallDebt = 0;
@@ -159,7 +159,7 @@
     if (n >= CAP) return null;
     const p = pool[n++];
     p.mode = mode; p.shape = shape; p.v = (Math.random() * 15) | 0; // 3 과 5 로 나눠도 고르게
-    p.x = p.y = p.vx = p.vy = p.g = p.drag = p.rot = p.vr = p.age = p.vph = p.sway = 0;
+    p.x = p.y = p.vx = p.vy = p.g = p.drag = p.rot = p.vr = p.age = p.vph = p.sway = p.turn = p.fade = p.grow = 0;
     p.ph = Math.random() * 6.28; p.size = 16; p.life = 1;
     if (mode === FALL) falling++;
     return p;
@@ -191,7 +191,7 @@
       p.x = x; p.y = y; p.size = 34; p.life = .7;
       return wake();
     }
-    const small = count < 10;
+    const small = count < 10, way = opt('fxStyle', 'float'), sp = opt('fxSpread', 100) / 100;
     for (let i = 0; i < count; i++) {
       const p = add(BURST, shape); if (!p) break;
       const a = (i + Math.random() * .8) / count * 6.283, s = rand(small ? 60 : 120, small ? 170 : 300) * opt('fxSpread', 100) / 100;
@@ -203,6 +203,11 @@
       p.rot = rand(-.5, .5); p.vr = shape === 'bat' || shape === 'bubble' ? 0 : rand(-4, 4);
       p.vph = rand(6, 14);
       p.life = rand(.65, 1.1);
+      if (way === 'float') { // 둥실: 하나씩 피어나 흔들리며 떠오른다
+        p.vx = rand(-92, 92) * sp; p.vy = -rand(40, 185) * sp; p.size *= rand(.5, 1.12); p.g = -12; p.drag = 1.05; p.sway = rand(3, 11); p.vph = rand(2, 4.2);
+        p.vr = rand(-.9, .9); p.life = rand(1.15, 2); p.age = -i / count * .26 - rand(0, .05); p.fade = .75; p.grow = .3; p.x += rand(-9, 9);
+      } else if (way === 'fountain') { p.vx = rand(-95, 95) * sp; p.vy = -rand(250, 400) * Math.sqrt(sp); p.g = 640; p.drag = .5; p.life = rand(1.05, 1.4); p.age = -rand(0, .16); p.fade = .35; p.grow = .14; }
+      else if (way === 'swirl') { const q = i / count * 6.283; p.vx = Math.cos(q) * 210 * sp; p.vy = Math.sin(q) * 210 * sp; p.g = -10; p.drag = 1.7; p.turn = 4.4; p.life = rand(1, 1.35); p.fade = .5; p.grow = .2; }
     }
     wake();
   }
@@ -282,6 +287,8 @@
       const p = pool[i];
       p.age += dt;
       if (p.age >= p.life) { drop(i); continue; }
+      if (p.age < 0) continue; // 조금 늦게 피어나는 조각
+      if (p.turn) { const c = Math.cos(p.turn * dt), s = Math.sin(p.turn * dt), vx = p.vx; p.vx = vx * c - p.vy * s; p.vy = vx * s + p.vy * c; }
       if (p.drag) { const k = 1 - p.drag * dt; p.vx *= k; p.vy *= k; }
       p.vy += p.g * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
@@ -296,7 +303,8 @@
       } else if (p.mode === BURST) {
         if (p.sway) x += Math.sin(p.ph) * p.sway; // 소나기
         if (p.y > H + 60) { drop(i); continue; }
-        alpha = Math.min(1, (p.life - p.age) / .3);
+        alpha = Math.min(1, (p.life - p.age) / (p.fade || .3));
+        if (p.grow && p.age < p.grow) { const u = p.age / p.grow - 1; size *= 1 + 2.2 * u * u * u + 1.2 * u * u; } // 살짝 넘쳤다 제 크기로
       } else if (p.mode === TRAIL) {
         const left = 1 - p.age / p.life; alpha = left; size *= .5 + left / 2;
       } else {
