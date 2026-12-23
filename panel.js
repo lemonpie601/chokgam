@@ -119,6 +119,7 @@
     keep: ['보관', () => {
       const file = el('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => { const f = file.files[0]; file.value = ''; if (!f) return; try { await CK.importFile(f); loadMine(); } catch (e) { CK.toast({ title: e.message }); } } });
       return [
+        group('업데이트', el('p', { class: 'hint' }, `지금 ${chrome.runtime.getManifest().version}이에요. 폴더의 파일을 새것으로 바꾼 뒤 누르면 확장과 이 화면을 함께 새로 고쳐요.`), el('div', { class: 'btns' }, el('button', { type: 'button', class: 'btn', onclick: e => { e.currentTarget.textContent = '적용하는 중'; CK.ask({ t: 'reload' }); setTimeout(() => location.reload(), 1500); } }, '새 파일 적용하기'))),
         group('내보내기', el('p', { class: 'hint' }, '전체에는 설정, 위젯, 메모, 그림판, 올린 그림이 모두 들어가요. 남에게 줄 때는 모습만 내보내세요.'), el('div', { class: 'btns' }, el('button', { type: 'button', class: 'btn', onclick: () => CK.exportFile(true) }, '전체 내보내기'), el('button', { type: 'button', class: 'btn soft', onclick: () => CK.exportFile(false) }, '모습만 내보내기'))),
         group('불러오기', el('p', { class: 'hint' }, '전체 파일을 불러오면 지금 위젯과 그림판이 파일 내용으로 바뀌어요. 바로 되돌릴 수 있어요.'), el('div', { class: 'btns' }, el('button', { type: 'button', class: 'btn', onclick: () => file.click() }, '파일 불러오기'), file)),
         group('처음으로', el('div', { class: 'btns' }, el('button', { type: 'button', class: 'btn soft', onclick: () => { CK.resetAll(); draw(); } }, '설정 처음으로')))];

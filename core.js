@@ -248,7 +248,18 @@
       if (it.dock) { el.style.cssText = `height:${clamp(it.h, d.minH || 60, 900)}px`; return; }
       it.w = clamp(it.w, d.minW || 120, innerWidth - 16); it.h = clamp(it.h, d.minH || 60, innerHeight - 16);
       el.style.width = it.w + 'px'; el.style.height = it.h + 'px';
-      el.style.transform = `translate(${clamp(it.x, 40 - it.w, innerWidth - 40)}px, ${clamp(it.y, 0, innerHeight - 36)}px)`;
+      // 창은 늘 화면 안에 다 들어오게 보여 준다. 끄는 동안과 스티커는 밖으로 나가도 된다.
+      const free = d.bare || el.classList.contains('drag'), high = it.min ? 40 : it.h;
+      el.style.transform = `translate(${free ? clamp(it.x, 40 - it.w, innerWidth - 40) : clamp(it.x, 8, innerWidth - it.w - 8)}px, ${free ? clamp(it.y, 0, innerHeight - 36) : clamp(it.y, 8, innerHeight - high - 8)}px)`;
+    };
+    // 놓은 자리가 화면 끝이나 다른 창의 끝과 거의 맞으면 반듯하게 붙인다
+    const settle = () => {
+      if (d.bare || it.dock) return; const h = it.min ? 40 : it.h, G = 8, near = 14;
+      const xs = [G, innerWidth - it.w - G], ys = [G, innerHeight - h - G], col = document.querySelector('[data-testid="primaryColumn"]')?.getBoundingClientRect(); if (col) xs.push(col.left - it.w - G, col.right + G);
+      for (const [id, o] of live) { if (id === it.id || o.it.dock || CK.types[o.it.type].bare) continue; const r = o.el.getBoundingClientRect(); xs.push(r.left, r.right - it.w, r.right + G, r.left - it.w - G); ys.push(r.top, r.bottom - h, r.bottom + G, r.top - h - G); }
+      const pull = (v, l, max) => { const best = l.filter(x => x >= G - 1 && x <= max + 1).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0]; return best != null && Math.abs(best - v) <= near ? best : v; };
+      it.x = Math.round(pull(clamp(it.x, G, innerWidth - it.w - G), xs, innerWidth - it.w - G)); it.y = Math.round(pull(clamp(it.y, G, innerHeight - h - G), ys, innerHeight - h - G));
+      el.style.transition = 'transform .14s ease-out'; place(); setTimeout(() => { el.style.transition = ''; }, 180);
     };
     place(); el.classList.toggle('in', !!it.dock); if (!it.dock) el.style.zIndex = ++top;
     el.addEventListener('pointerdown', () => { if (!it.dock) el.style.zIndex = ++top; });
@@ -260,7 +271,7 @@
       const mv = m => { if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
         if (!moved && moving && it.dock) { const r = el.getBoundingClientRect(); it.w = Math.round(r.width); float(r); o.x = r.left; o.y = r.top; o.w = it.w; }
         moved = true; if (moving) rack.classList.toggle('drop', dockable(d) && over(m)); el.classList.add('drag'); fn(m.clientX - sx, m.clientY - sy, o); place(); };
-      const up = u => { rack.classList.remove('drop'); host.removeAttribute('data-drag'); removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); el.classList.remove('drag'); if (moved && moving && dockable(d) && over(u)) CK.dockWidget(it.id, slot(u)); if (moved) { el.addEventListener('click', c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); setTimeout(() => el.dispatchEvent(new CustomEvent('ck-dragend'))); store(); } };
+      const up = u => { rack.classList.remove('drop'); host.removeAttribute('data-drag'); removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); el.classList.remove('drag'); if (moved && moving && dockable(d) && over(u)) CK.dockWidget(it.id, slot(u)); if (moved && moving) settle(); if (moved) { el.addEventListener('click', c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); setTimeout(() => el.dispatchEvent(new CustomEvent('ck-dragend'))); store(); } };
       host.setAttribute('data-drag', ''); addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
     };
     const move = e => { if (e.composedPath().some(n => n.matches && n.matches('button, input, textarea, select, a, [contenteditable], [data-nodrag]'))) return; e.preventDefault(); drag(e, (dx, dy, o) => { it.x = clamp(o.x + dx, 40 - it.w, innerWidth - 40); it.y = clamp(o.y + dy, 0, innerHeight - 36); }, true); };

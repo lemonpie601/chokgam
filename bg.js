@@ -121,6 +121,7 @@ const notion = {
 };
 
 chrome.runtime.onMessage.addListener((m, from, reply) => {
+  if (m?.t === 'reload') { setTimeout(() => chrome.runtime.reload(), 150); return; } // 폴더의 새 파일을 다시 읽는다
   if (m?.t === 'options') { chrome.runtime.openOptionsPage(); return; }
   if (m?.t === 'notion') {
     // 토큰을 넣고 빼는 일은 확장 설정 화면에서만 받는다
