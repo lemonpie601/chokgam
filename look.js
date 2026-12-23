@@ -115,10 +115,14 @@
     sform = f; placeRack(f);
   }
   // X 의 채팅이나 Grok 창이 펼쳐지면 우리 것이 비켜난다
-  let xbox = null;
+  let xbox = null, spot = '';
   function yieldTo() {
     // 검색 목록이 펼쳐지면 그 자리를 덮고 있던 옆칸이 잠깐 사라진다
     CK.rack.classList.toggle('away', !!$('[data-testid="sidebarColumn"] form[role="search"] [role="listbox"]'));
+    // 고양이 단추를 X 의 떠 있는 단추와 같은 줄, 같은 크기로
+    const f = $$('[data-testid="GrokDrawerHeader"], [data-testid="chat-drawer-main"]').map(e => e.getBoundingClientRect()).filter(b => b.width > 40 && b.width < 90 && b.height > 40 && b.height < 90).sort((a, b) => a.top - b.top)[0];
+    const v = f ? [html.clientWidth - f.right, innerHeight - f.top + 12, f.width].map(x => Math.round(x * 4) / 4) : null, vk = String(v);
+    if (vk !== spot && !$('#layers [aria-modal="true"]')) { spot = vk; ['--dr', '--db', '--ds'].forEach((n, i) => v ? CK.host.style.setProperty(n, v[i] + 'px') : CK.host.style.removeProperty(n)); }
     let r = null;
     for (const e of $$('[data-testid="chat-drawer-root"], [data-testid="GrokDrawer"]')) { const b = e.getBoundingClientRect(); if (b.height > 200 && b.width > 200 && (!r || b.top < r.top)) r = b; }
     const k = r && [r.left, r.top, r.right, r.bottom].map(Math.round), same = String(k) === String(xbox); xbox = k;

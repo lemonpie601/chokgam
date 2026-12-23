@@ -58,7 +58,7 @@
     if (full) { out.widgets = CK.widgets(); out.board = await CK.local.get('board', null); out.concepts = await CK.local.get('mine', []); out.kaomoji = await CK.local.get('kaomoji', null); out.fonts = await CK.fonts.dump(); out.cssdocs = CK.design.docs(); out.arts = CK.design.arts(); }
     else if (look.css) out.cssdocs = CK.design.docs().filter(d => d.id === look.css);
     const list = full ? all : used([look, out.cssdocs || []], all);
-    out.images = await Promise.all(list.map(async i => ({ ...i, data: await CK.images.url(i.id) })));
+    out.images = await Promise.all(list.map(async i => ({ ...i, data: await CK.images.data(i.id) })));
     const d = new Date(), name = `촉감_${full ? '전체' : '모습'}_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
     const u = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' })), a = CK.el('a', { href: u, download: name });
     CK.root.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000);

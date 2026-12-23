@@ -62,6 +62,7 @@
   const done = new WeakSet(), tries = new WeakMap(); // 처음엔 테두리 상자가 아직 없을 수 있어 몇 번 더 본다
   const boxed = (e, stop, max = 12) => { for (let i = 0; e && e !== stop && i < max; e = e.parentElement, i++) { const c = getComputedStyle(e); if (parseFloat(c.borderTopLeftRadius) >= 4 && parseFloat(c.borderTopWidth) > 0) return e; } return null; };
   CK.markMedia = () => {
+    if (CK.S.sharp) for (const p of $$('article [data-testid="tweetPhoto"]')) if (!seenPic.has(p) && p.querySelector('img')) { seenPic.add(p); eye.observe(p); }
     for (const p of $$('article :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"],[data-testid="card.wrapper"]), [data-testid="attachments"] :is(img,video)')) {
       if (done.has(p)) continue; const w = p.getBoundingClientRect().width; if (w < 60) continue; const n = (tries.get(p) || 0) + 1; tries.set(p, n); if (n > 5) done.add(p);
       const box = boxed(p, p.closest('article, [data-testid="attachments"]')); if (box) { done.add(p); setAttr(box, 'data-ck-media', box.dataset.testid === 'card.wrapper' && !box.querySelector('[data-testid="videoPlayer"]') ? 'card' : 'photo'); }
@@ -69,6 +70,20 @@
     for (const q of $$('article [role="link"][tabindex="0"]')) if (!done.has(q)) { done.add(q); if (q.querySelector('[data-testid="User-Name"]')) setAttr(boxed(q, q.closest('article'), 3) || q, 'data-ck-quote', ''); }
     for (const b of $$('[data-testid="removePollButton"]')) if (!done.has(b)) { done.add(b); const box = boxed(b.parentElement, null, 6) || b.parentElement; setAttr(box, 'data-ck-poll', ''); }
   };
+
+  /* 사진 선명하게: X 는 타임라인 사진을 긴 변 680 으로 줄여 보내고 늘려서 보여 준다. 화면에 필요한 크기만큼만 큰 것을 받아 바꿔 끼운다. */
+  const STEP = [['small', 680], ['medium', 1200], ['large', 2048]], seenPic = new WeakSet();
+  async function sharpen(box) {
+    const img = box.querySelector('img'); if (!img || !CK.S.sharp || CK.paused || navigator.connection?.saveData || img.dataset.ckSharp === img.src) return;
+    if (!img.complete) return void img.addEventListener('load', () => sharpen(box), { once: true });
+    let u; try { u = new URL(img.src); } catch { return; } if (u.hostname !== 'pbs.twimg.com' || !u.pathname.startsWith('/media/') || !img.naturalWidth) return;
+    const r = box.getBoundingClientRect(), k = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight) * devicePixelRatio, now = Math.max(img.naturalWidth, img.naturalHeight); if (k < 1.06) return;
+    const want = STEP.find(s => s[1] >= now * k * .96) || STEP[2]; if (want[1] <= now || u.searchParams.get('name') === want[0]) return;
+    const was = img.src; u.searchParams.set('name', want[0]); const big = new Image(); big.src = u.href;
+    try { await big.decode(); } catch { return; } if (!img.isConnected || img.src !== was) return;
+    const bg = box.querySelector('[style*="background-image"]'); if (bg) bg.style.backgroundImage = `url("${u.href}")`; img.src = u.href; img.dataset.ckSharp = img.src;
+  }
+  const eye = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { eye.unobserve(e.target); sharpen(e.target); } }), { rootMargin: '700px 0px' });
 
   /* 옛날 창: 제목 줄의 단추는 그림이 아니라 진짜로 눌린다. 접기, 크게 열기, 치우기. */
   CK.shut = new Map();

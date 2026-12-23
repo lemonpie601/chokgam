@@ -3,7 +3,7 @@
   const { el } = CK, $ = (s, r = document) => r.querySelector(s);
   const NOT = /^\/(home|explore|notifications|messages|settings|i|compose|search|login|logout|jobs|tos|privacy)(\/|$)/i;
   const handleOf = a => { const m = /^\/([A-Za-z0-9_]{1,15})$/.exec(new URL(a.href, location.href).pathname); return m && !NOT.test('/' + m[1]) ? m[1] : null; };
-  const screenAt = e => ({ x: e.clientX + 14, y: Math.max(8, e.clientY - 60) }); // CK.mini 는 frames.js 에 있다
+  const screenAt = e => ({ x: e.clientX + 14, y: e.clientY }); // CK.mini 는 frames.js 에 있다
 
   /* 이름이나 프로필 사진을 우클릭하면 계정 창. Shift 를 누르면 원래 메뉴. */
   addEventListener('contextmenu', e => {

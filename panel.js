@@ -72,6 +72,7 @@
       ...[...Object.entries(CK.iconSlots).map(([k, v]) => [k, v[0]]), ['logo', '로고'], ['cursor', '마우스 커서'], ['barIcon', '스크롤바 아이콘']].map(([k, n]) => iconRow(k, n)),
       group('', el('button', { type: 'button', class: 'btn soft', onclick: () => { CK.set({ icons: {}, logo: '', loader: '', cursor: '', avatar: '', barIcon: '' }); draw(); } }, '모두 원래대로'))]],
     media: ['사진', () => [
+      group('', toggle('sharp', '타임라인 사진 선명하게', 'X가 작게 줄여 보낸 사진을 화면에 맞는 크기로 다시 받아요. 데이터를 조금 더 써요.')),
       group('사진 테두리', pick(CK.photoStyles, CK.S.photo, v => CK.set('photo', v)), el('p', { class: 'hint' }, '그림을 가리는 장식은 사진에 마우스를 올리면 비켜나요.'))]],
     load: ['로딩', () => [
       group('불러오는 모양', el('div', { class: 'load-try' }, CK.S.loadAnim === 'x' ? el('p', { class: 'hint' }, 'X의 도는 고리를 그대로 써요.') : CK.wait('불러오는 중')), pick(CK.loadAnims, CK.S.loadAnim, v => CK.set('loadAnim', v)), el('p', { class: 'hint' }, 'X를 켤 때 첫 화면, 글을 더 불러올 때, 위젯이 기다릴 때 모두 같은 모양이 나와요.')),
@@ -251,10 +252,10 @@
   };
 
   CK.css(`
-  .dock{position:absolute;right:26px;bottom:146px;display:grid;justify-items:end;gap:8px;pointer-events:none;z-index:60000}
+  .dock{position:absolute;right:var(--dr,26px);bottom:var(--db,146px);display:grid;justify-items:end;gap:8px;pointer-events:none;z-index:60000}
   :host([data-xopen]) .dock{right:var(--xgap)!important}
   .dock button{pointer-events:auto;border:0;color:var(--ck-text)}
-  .dock .more{position:relative;width:54px;height:54px;display:grid;place-items:center;background:var(--ck-card);border-radius:min(calc(var(--ck-round) + 4px),20px);box-shadow:var(--ck-float)}
+  .dock .more{position:relative;width:var(--ds,54px);height:var(--ds,54px);display:grid;place-items:center;background:var(--ck-card);border-radius:min(calc(var(--ck-round) + 4px),20px);box-shadow:var(--ck-pill)}
   .dock .more:hover i{rotate:-8deg}.dock .more i{transition:rotate .15s}
   .dk-b{position:absolute;right:-5px;top:-5px;padding:1px 6px;border-radius:9px;background:var(--ck-fill);color:var(--ck-onfill);font:700 11px/17px system-ui,sans-serif}.dk-b:empty{display:none}
   .dk-m{display:none;width:230px;padding:7px;background:var(--ck-card);border-radius:min(var(--ck-round),20px);box-shadow:var(--ck-float)}.dock.out .dk-m{display:grid}

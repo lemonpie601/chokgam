@@ -66,42 +66,55 @@
   const FONTS = CK.FONTS = { gaegu: 'CK Gaegu', gamja: 'CK Gamja', pen: 'CK Pen', galmuri: 'CK Galmuri' };
   CK.fontStack = () => (FONTS[CK.S.font] ? `"${FONTS[CK.S.font]}", ` : '') + 'system-ui, "Pretendard", "Malgun Gothic", "Noto Sans CJK KR", sans-serif';
 
-  /* 이미지 보관함: 긴 변 1600px 로 줄여 저장한다. 움직이는 GIF 는 4MB 까지 그대로. */
-  const cache = new Map();
+  /* 이미지 보관함: 긴 변 2560px, 3MB 까지는 원본 그대로 둔다. 화면에는 짧은 blob 주소로 건네 빨리 풀리게 하고, 목록에는 작은 그림을 따로 쓴다. */
+  const cache = new Map(), small = new Map(), BIG = 2560;
+  const read = f => new Promise((r, j) => { const x = new FileReader(); x.onload = () => r(x.result); x.onerror = j; x.readAsDataURL(f); });
+  const toUrl = d => {
+    const m = /^data:([\w/+.-]+);base64,/.exec(d || ''); if (!m) return d || '';
+    const s = atob(d.slice(m[0].length)), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u], { type: m[1] }));
+  };
+  const shrink = async (bmp, k, q) => { const c = new OffscreenCanvas(Math.max(1, Math.round(bmp.width * k)), Math.max(1, Math.round(bmp.height * k))), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height); return read(await c.convertToBlob({ type: 'image/webp', quality: q })); };
+  const mini = bmp => shrink(bmp, Math.min(1, 240 / Math.min(bmp.width, bmp.height)), .85);
   CK.images = {
     async add(file) {
       if (!file || !file.type.startsWith('image/')) throw new Error('이미지 파일이 아니에요.');
       let data, w, h;
-      const read = f => new Promise((r, j) => { const x = new FileReader(); x.onload = () => r(x.result); x.onerror = j; x.readAsDataURL(f); });
       const bmp = await createImageBitmap(file).catch(() => null);
       if (file.type === 'image/gif' || !bmp) {
         if (file.size > 4e6) throw new Error('이 파일은 4MB 아래로 줄여 주세요.');
         data = await read(file); w = bmp ? bmp.width : 300; h = bmp ? bmp.height : 300;
       } else {
-        const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        const k = Math.min(1, BIG / Math.max(bmp.width, bmp.height));
         w = Math.round(bmp.width * k); h = Math.round(bmp.height * k);
-        const c = CK.el('canvas'); c.width = w; c.height = h;
-        c.getContext('2d').drawImage(bmp, 0, 0, w, h);
-        data = c.toDataURL('image/webp', .9);
+        data = k === 1 && file.size <= 3e6 && /png|jpeg|webp/.test(file.type) ? await read(file) : await shrink(bmp, k, .93);
       }
       const id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      await CK.local.set('img.' + id, data);
+      await CK.local.set('img.' + id, data); if (bmp) { const t = await mini(bmp).catch(() => ''); bmp.close(); if (t) await CK.local.set('th.' + id, t); }
       const list = await CK.images.list();
       await CK.local.set('imgs', [...list, { id, name: file.name || '붙여 넣은 그림', w, h }]);
-      cache.set(id, data);
       return id;
     },
-    async url(id) {
-      if (!id) return '';
-      if (!cache.has(id)) cache.set(id, await CK.local.get('img.' + id, ''));
+    data: id => CK.local.get('img.' + id, ''),
+    url(id) {
+      if (!id) return Promise.resolve('');
+      if (!cache.has(id)) cache.set(id, CK.images.data(id).then(toUrl, () => '').then(u => { if (!u) cache.delete(id); return u; })); // 여럿이 한꺼번에 물어도 한 번만 푼다
       return cache.get(id);
     },
+    thumb(id) {
+      if (!small.has(id)) small.set(id, (async () => {
+        let t = await CK.local.get('th.' + id, '');
+        if (!t) { const u = await CK.images.url(id); if (!u) return ''; const im = new Image(); im.src = u; await im.decode(); const b = await createImageBitmap(im); t = await mini(b); b.close(); CK.local.set('th.' + id, t); } // 예전에 올린 그림
+        return toUrl(t);
+      })().catch(() => CK.images.url(id)));
+      return small.get(id);
+    },
     list: () => CK.local.get('imgs', []),
-    forget: () => cache.clear(),
+    forget: () => { cache.clear(); small.clear(); },
     async info(id) { return (await CK.images.list()).find(i => i.id === id); },
     async remove(id) {
-      cache.delete(id);
-      await CK.local.del('img.' + id);
+      cache.delete(id); small.delete(id);
+      await CK.local.del('img.' + id); await CK.local.del('th.' + id);
       await CK.local.set('imgs', (await CK.images.list()).filter(i => i.id !== id));
     }
   };
@@ -121,7 +134,7 @@
       grid.replaceChildren(CK.el('button', { class: 'pick-add', type: 'button', onclick: () => input.click() }, '내 그림 올리기'));
       for (const im of [...list].reverse()) {
         const b = CK.el('button', { type: 'button', class: 'pick-img', title: im.name, 'aria-label': im.name, onclick: () => end(im.id) });
-        b.style.backgroundImage = `url("${await CK.images.url(im.id)}")`;
+        CK.images.thumb(im.id).then(u => { b.style.backgroundImage = `url("${u}")`; });
         const x = CK.el('button', { type: 'button', class: 'pick-del', 'aria-label': im.name + ' 지우기', onclick: async e => { e.stopPropagation(); await CK.images.remove(im.id); list = await CK.images.list(); draw(); } }, '지우기');
         grid.append(CK.el('div', { class: 'pick-cell' }, b, x));
       }

@@ -89,6 +89,6 @@
   :host([data-skin=clay]) .sb-thumb,:host([data-skin=neu]) .sb-thumb,:host([data-skin=candy]) .sb-thumb{box-shadow:var(--ck-pill)}
   :host([data-skin=crayon]) .sb-line{border-left:3px dashed var(--ck-ink);opacity:.4}:host([data-skin=retro]) .sb-line{left:4px;right:4px;width:auto;border:0;background:var(--ck-well);box-shadow:var(--ck-sink)}
   :host([data-skin=retro]) .sb-thumb{border-radius:0;background:var(--ck-card);color:var(--ck-text);box-shadow:var(--ck-raise)}:host([data-skin=pixel]) .sb-thumb{border-radius:0}
-  :host([data-bar=icon]) .dock{right:44px}
+  :host([data-bar=icon]) .dock{right:var(--dr,44px)}
   `);
 })();

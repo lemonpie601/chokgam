@@ -3,7 +3,7 @@
   const DEFAULTS = {
     theme: 'flat', tint: '#8b7bc0', round: 16, depth: 60, gap: 10, font: '',
     pattern: 'none', patSize: 100, patStrong: 50, bgImage: '', bgDim: 25, bgBlur: 0,
-    icons: {}, logo: '', loader: '', bar: 'icon', barIcon: '', css: '', photo: 'auto', loadAnim: 'walk', deco: 'soft', concept: '', winMode: 'in',
+    icons: {}, logo: '', loader: '', bar: 'icon', barIcon: '', css: '', photo: 'auto', loadAnim: 'walk', deco: 'soft', concept: '', winMode: 'in', sharp: true,
     avatar: '', cursor: '', navStyle: 'clear', navHover: 'hop', navBurger: true, navHide: {}, iconHover: 'beat', avHover: 'jelly',
     enterAnim: 'rise', hoverAnim: 'lift', btnAnim: 'press', pageAnim: 'fade', bgMove: 'none', widgetAnim: 'pop',
     fxStyle: 'float', likeAnim: 'soft', rtAnim: 'spin', bmAnim: 'fall', replyAnim: 'none', animSpeed: 100, fxRing: false, fxCount: 14, fxSize: 100, fxSpread: 100,
