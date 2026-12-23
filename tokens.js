@@ -45,6 +45,7 @@
 
   // 디자인 스타일의 색 뼈대: l 밝을 때 [바탕, 카드], d 어두울 때, pc·cc 바탕과 카드의 색기, round·gap 은 모양이 정해진 것만
   const MORE = {
+    aero: { l: [.9, .995], d: [.19, .245], pc: .035, round: r => Math.max(r, 14) + 4, gap: g => Math.max(g, 12), pale: 1 },
     skeuo: { l: [.87, .955], d: [.2, .275], pc: .02 }, liquid: { l: [.95, .99], d: [.19, .27], pc: .02, round: r => Math.max(r, 24), pale: 1 },
     material: { l: [.985, .95], d: [.165, .225], pc: .008, cc: .022 }, bento: { l: [.945, .995], d: [.16, .225], pc: .01, round: r => Math.max(r, 24), gap: g => Math.max(g, 14), pale: 1 },
     swiss: { l: [.99, .99], d: [.165, .165], pc: 0, cc: 0, round: () => 0, gap: g => Math.max(g, 18), hot: 1 }, minimal: { l: [.993, .993], d: [.17, .17], pc: .002, cc: .002, round: r => Math.min(r, 8) },
@@ -57,7 +58,7 @@
   // 재질마다 [바탕 밝기, 카드 밝기]
   const tone = (t, dark) => MORE[t] ? MORE[t][dark ? 'd' : 'l'] : (dark
       ? { clay: [.2, .27], neu: [.255, .255], glass: [.18, .25], postit: [.2, .33], retro: [.22, .3] }[t] || [.17, .225]
-      : { clay: [.9, .985], neu: [.925, .925], flat: [.968, 1], glass: [.9, .98], postit: [.93, .95], crayon: [.975, .995], scrap: [.89, .99], comic: [.96, 1], retro: [.8, .93], pixel: [.91, .985], polaroid: [.9, .995], ticket: [.88, .99], felt: [.9, .945], news: [.9, .975], bubble: [.93, 1], blueprint: [.92, .955], lace: [.9, .985], aero: [.86, .995], brutal: [.95, .97], candy: [.94, .995] }[t]);
+      : { clay: [.9, .985], neu: [.925, .925], flat: [.968, 1], glass: [.9, .98], postit: [.93, .95], crayon: [.975, .995], scrap: [.89, .99], comic: [.96, 1], retro: [.8, .93], pixel: [.91, .985], polaroid: [.9, .995], ticket: [.88, .99], felt: [.9, .945], news: [.9, .975], bubble: [.93, 1], blueprint: [.92, .955], lace: [.9, .985], brutal: [.95, .97], candy: [.94, .995] }[t]);
   const pageL = (t, dark) => (tone(t, dark) || [dark ? .17 : .968])[0];
 
   function build(s, dark) {
@@ -108,7 +109,6 @@
     if (t === 'pixel') { const n = 2 + Math.round(2 * d), e = v.ink; v.raise = `${n}px 0 0 ${e}, -${n}px 0 0 ${e}, 0 ${n}px 0 ${e}, 0 -${n}px 0 ${e}`; v.pill = `0 ${n}px 0 ${lch(dark ? .5 : .3, C(.1), h)}`; v.sink = `inset 0 0 0 2px ${v.line}`; }
     if (['polaroid', 'ticket', 'felt', 'lace'].includes(t)) { v.raise = t === 'polaroid' ? `0 0 0 1px ${alpha(deep, .08)}, ${sh(4 + 8 * d, .42)}` : t === 'felt' ? `0 ${2 + 3 * d}px ${3 + 5 * d}px ${alpha(deep, .35)}` : 'none'; v.pill = sh(3, .4); v.sink = `inset 0 0 0 1px ${v.line}`; }
     if (t === 'bubble') { v.raise = sh(3 + 4 * d, .22); v.pill = sh(3, .3); v.sink = `inset 0 0 0 1px ${v.line}`; }
-    if (t === 'aero') { v.raise = `0 0 0 1px ${alpha(deep, .5)}, inset 0 0 0 1px ${alpha('#ffffff', dark ? .15 : .9)}, ${sh(6 + 8 * d, .4)}`; v.pill = `inset 0 ${1 + 8 * d}px 0 ${alpha('#ffffff', .2)}, 0 0 0 1px ${alpha(deep, .6)}`; v.sink = `inset 0 1px 3px ${alpha(deep, .4)}`; }
     if (t === 'brutal') { const n = 3 + 6 * d; v.raise = `${n}px ${n}px 0 ${v.text}`; v.pill = `${n * .6}px ${n * .6}px 0 ${v.text}`; v.sink = `inset 0 0 0 2px ${v.text}`; v.edge = `3px solid ${v.text}`; }
     if (t === 'news') { v.sink = `inset 0 0 0 1px ${v.line}`; v.edge = `1px solid ${v.text}`; }
     if (t === 'blueprint') { v.sink = `inset 0 0 0 1px ${v.ink}`; v.edge = `1.5px solid ${v.ink}`; }

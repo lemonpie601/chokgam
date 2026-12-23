@@ -23,6 +23,7 @@ html:is([data-ck-theme], [data-ck-bg]) [data-testid="primaryColumn"]:is(.r-14lw9
 html[data-ck-theme] [data-testid="primaryColumn"], html[data-ck-theme] [data-testid="primaryColumn"] > div { border-color: transparent !important; }
 html[data-ck-theme] :is(.r-14lw9ot, .r-kemksi) { background-color: var(--ck-card) !important; }
 html[data-ck-theme] [data-testid="primaryColumn"] .r-6026j { background-color: color-mix(in srgb, var(--ck-page) 92%, transparent) !important; }
+html[data-ck-theme] [data-testid="primaryColumn"] .r-6026j, html[data-ck-theme] [data-testid="primaryColumn"] .r-6026j .r-j5o65s { border-color: transparent !important; }
 html[data-ck-theme] .r-1sw30gj { background-color: transparent !important; }
 /* 무늬나 그림 위에 바로 놓이는 글자는 바탕을 조금 깔아 읽히게 한다 */
 html[data-ck-bg="image"] [data-testid="primaryColumn"]:is(.r-14lw9ot, .r-kemksi) { background-color: color-mix(in srgb, var(--ck-page, Canvas) 62%, transparent) !important; }
@@ -45,8 +46,12 @@ html[data-ck-theme] [data-ck-compose] { margin: 12px 12px var(--ck-gap); }
 html[data-ck-theme] [data-ck-compose] :is(.r-14lw9ot, .r-kemksi):not([data-testid^="UserAvatar"] *) { background-color: transparent !important; }
 html[data-ck-theme] [data-ck-wrap~="next"] { padding-bottom: 0; }
 html[data-ck-theme] [data-ck-card~="next"] { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; clip-path: inset(-48px -48px 0 -48px); }
-html[data-ck-theme] [data-ck-card~="prev"] { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; clip-path: inset(0 -48px -48px -48px); }
-html[data-ck-theme] [data-ck-card~="prev"][data-ck-card~="next"] { clip-path: inset(0 -48px); }
+/* X 가 칸 높이를 반올림해 놓아서 화면 배율에 따라 칸 사이가 1px 까지 벌어진다. 윗글을 아랫글 밑으로 조금 더 깔아 바탕이 비치지 않게 한다. */
+html[data-ck-theme] [data-ck-wrap~="next"] { border-bottom-width: 0 !important; }
+html[data-ck-theme] [data-ck-card~="next"] { --bleed: 3px; padding-bottom: var(--bleed) !important; margin-bottom: calc(var(--bleed) * -1) !important; }
+html:is([data-ck-theme="glass"], [data-ck-theme="liquid"], [data-ck-theme="aurora"], [data-ck-theme="aero"]) [data-ck-card~="next"] { --bleed: 2px; }
+html[data-ck-theme] [data-ck-card~="prev"] { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; clip-path: inset(1px -48px -48px -48px); }
+html[data-ck-theme] [data-ck-card~="prev"][data-ck-card~="next"] { clip-path: inset(1px -48px 0); }
 /* 이어진 글은 안쪽 음영과 위아래 그림자를 빼서 한 장처럼 보이게 */
 html:is([data-ck-theme="clay"], [data-ck-theme="glass"]) :is([data-ck-card~="next"], [data-ck-card~="prev"]) { box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--ck-ink) 26%, transparent); }
 html[data-ck-theme="neu"] :is([data-ck-card~="next"], [data-ck-card~="prev"]) { box-shadow: 6px 0 12px color-mix(in srgb, var(--ck-ink) 20%, transparent), -6px 0 12px color-mix(in srgb, #fff 70%, transparent); }
@@ -54,14 +59,13 @@ html[data-ck-theme="neu"] :is([data-ck-card~="next"], [data-ck-card~="prev"]) { 
 /* 유리 */
 html[data-ck-theme="glass"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { background-color: color-mix(in srgb, var(--ck-card) 80%, transparent) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); outline: 1px solid color-mix(in srgb, #fff 45%, transparent); outline-offset: -1px; }
 
+html[data-ck-theme="glass"] :is([data-ck-card~="next"], [data-ck-card~="prev"]) { outline: 0; box-shadow: inset 1px 0 0 color-mix(in srgb, #fff 45%, transparent), inset -1px 0 0 color-mix(in srgb, #fff 45%, transparent); }
+
 /* 포스트잇 */
 html[data-ck-theme="postit"] [data-ck-n="0"] { --ck-card: var(--ck-note0); } html[data-ck-theme="postit"] [data-ck-n="1"] { --ck-card: var(--ck-note1); }
 html[data-ck-theme="postit"] [data-ck-n="2"] { --ck-card: var(--ck-note2); } html[data-ck-theme="postit"] [data-ck-n="3"] { --ck-card: var(--ck-note3); }
 html[data-ck-theme="postit"] [data-ck-n="4"] { --ck-card: var(--ck-note4); } html[data-ck-theme="postit"] [data-ck-compose] { --ck-card: var(--ck-note1); }
-html[data-ck-theme="postit"] [data-ck-wrap="card"] { padding-left: 20px; padding-right: 20px; padding-top: 6px; }
-html[data-ck-theme="postit"] [data-ck-card="card"] { rotate: -.7deg; transition: rotate .15s; }
-html[data-ck-theme="postit"] [data-ck-card="card"]:is([data-ck-n="1"], [data-ck-n="3"]) { rotate: .6deg; }
-html[data-ck-theme="postit"] [data-ck-card="card"]:hover { rotate: 0deg; }
+html[data-ck-theme="postit"] [data-ck-card]:not([data-ck-card~="prev"]) { padding-top: 8px; }
 /* 위쪽 풀 붙은 자리 */
 html[data-ck-theme="postit"] [data-ck-card]:not([data-ck-card~="prev"])::before { content: ""; position: absolute; inset: 0 0 auto; height: 14px; border-radius: var(--ck-round) var(--ck-round) 0 0; background: color-mix(in srgb, var(--ck-text) 7%, transparent); pointer-events: none; }
 
@@ -84,9 +88,9 @@ html[data-ck-theme="crayon"] [data-ck-cell] article { padding-left: 12px; paddin
 
 /* 플랫: 그림자 없이 얇은 선 하나 */
 html[data-ck-theme="flat"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { outline: 1px solid var(--ck-line); outline-offset: -1px; }
-html[data-ck-theme="flat"] [data-ck-card~="next"] { clip-path: inset(0 0 1px); margin-bottom: -1px; }
-html[data-ck-theme="flat"] [data-ck-card~="prev"] { clip-path: inset(1px 0 0); }
-html[data-ck-theme="flat"] [data-ck-card~="prev"][data-ck-card~="next"] { clip-path: inset(1px 0); }
+html[data-ck-theme="flat"] [data-ck-card~="next"] { --bleed: 6px; clip-path: inset(0); }
+html[data-ck-theme="flat"] [data-ck-card~="prev"] { clip-path: inset(2px 0 0); }
+html[data-ck-theme="flat"] [data-ck-card~="prev"][data-ck-card~="next"] { clip-path: inset(2px 0 0); }
 
 /* 만화 */
 html[data-ck-theme="comic"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { border: 2.5px solid var(--ck-text) !important; }
@@ -108,10 +112,7 @@ html[data-ck-theme="pixel"] [data-ck-wrap]:not([data-ck-wrap~="prev"]) { padding
 
 /* 폴라로이드 */
 html[data-ck-theme="polaroid"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { border-radius: 3px !important; }
-html[data-ck-theme="polaroid"] [data-ck-wrap="card"] { padding-left: 22px; padding-right: 22px; }
-html[data-ck-theme="polaroid"] [data-ck-card="card"] { padding: 10px 10px 26px; rotate: .5deg; transition: rotate .15s; }
-html[data-ck-theme="polaroid"] [data-ck-card="card"]:is([data-ck-n="0"], [data-ck-n="2"]) { rotate: -.8deg; }
-html[data-ck-theme="polaroid"] [data-ck-card="card"]:hover { rotate: 0deg; }
+html[data-ck-theme="polaroid"] [data-ck-card="card"] { padding: 10px 10px 26px; }
 html[data-ck-theme="polaroid"] [data-testid="tweetPhoto"] { outline: 6px solid #fff; outline-offset: -6px; }
 
 /* 티켓: 양옆이 파인 종이와 절취선 */
@@ -147,9 +148,6 @@ html[data-ck-theme="lace"] [data-ck-card~="next"] { border-image-width: 20px 20p
 html[data-ck-theme="lace"] [data-ck-card~="prev"][data-ck-card~="next"] { border-image-width: 0 20px !important; }
 html[data-ck-theme="lace"] [data-ck-wrap="card"] { padding-top: 8px; }
 
-/* 유리창(에어로) */
-html[data-ck-theme="aero"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { border: 7px solid color-mix(in srgb, var(--ck-soft) 62%, transparent) !important; background-clip: padding-box !important; -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
-html[data-ck-theme="aero"] [data-ck-card]:not([data-ck-card~="prev"]) { border-top-width: 24px !important; }
 
 /* 브루탈 */
 html[data-ck-theme="brutal"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { border: 3px solid var(--ck-text) !important; }
@@ -276,7 +274,7 @@ html[data-ck-mini] main { align-items: center !important; }
   html:is([data-ck-theme="comic"], [data-ck-theme="brutal"])[data-ck-theme] [data-ck-wrap][data-ck-wrap] { padding-right: 12px; }
   html[data-ck-theme="bubble"] [data-ck-wrap][data-ck-wrap] { padding-left: 16px; }
   html[data-ck-theme] [data-ck-compose] { margin-left: 6px; margin-right: 6px; }
-  html:is([data-ck-theme="postit"], [data-ck-theme="polaroid"]) [data-ck-card="card"][data-ck-n] { rotate: 0deg; }
+  html[data-ck-theme] [data-ck-n][data-ck-n] { --lean: .4deg; }
   html[data-ck-theme="crayon"] :is([data-ck-card], [data-ck-compose]) { border-width: 6px !important; border-image-outset: 1px !important; }
   html[data-ck-theme="crayon"] [data-ck-card] article { padding-left: 4px; padding-right: 4px; }
   html[data-ck-theme="lace"] :is([data-ck-card], [data-ck-compose]) { border-width: 9px !important; }
@@ -373,8 +371,19 @@ html[data-ck-theme] [data-ck-poll] [data-testid="addPollChoice"] { background-co
 html[data-ck-theme] [data-ck-poll] [data-testid="addPollChoice"] svg { color: var(--ck-onfill) !important; }
 html[data-ck-theme] [data-ck-poll] [data-testid="removePollButton"] { background-color: var(--ck-card); }
 
-/* 은은하게: 삐뚤게 붙이는 장식은 접어 둔다 */
-html[data-ck-deco="soft"] [data-ck-card], html[data-ck-deco="soft"][data-ck-theme] [data-ck-navroot] > * > :is(div, span) { rotate: 0deg !important; }
+/* 붙인 종이는 조금씩 삐뚤다. 커서가 지나가도 움직이지 않고, 이어진 글은 한 장이라 바르게 둔다. */
+html:is([data-ck-theme="postit"], [data-ck-theme="polaroid"], [data-ck-theme="scrap"]) [data-ck-wrap] { padding-left: 17px; padding-right: 17px; }
+html:is([data-ck-theme="postit"], [data-ck-theme="polaroid"], [data-ck-theme="scrap"]) [data-ck-wrap="card"] { padding-top: 9px; padding-bottom: calc(var(--ck-gap) + 6px); }
+html:is([data-ck-theme="postit"], [data-ck-theme="polaroid"], [data-ck-theme="scrap"]) [data-ck-compose] { margin-left: 17px; margin-right: 17px; }
+html[data-ck-theme="scrap"] [data-ck-wrap="card"] { padding-top: 16px; }
+html:is([data-ck-theme="postit"], [data-ck-theme="polaroid"], [data-ck-theme="scrap"]) [data-ck-card="card"] { rotate: var(--lean, -.9deg); }
+html[data-ck-theme] [data-ck-n="1"] { --lean: .8deg; } html[data-ck-theme] [data-ck-n="2"] { --lean: -.5deg; }
+html[data-ck-theme] [data-ck-n="3"] { --lean: 1.2deg; } html[data-ck-theme] [data-ck-n="4"] { --lean: -1.1deg; }
+html:is([data-ck-theme="postit"], [data-ck-theme="polaroid"], [data-ck-theme="scrap"]) [data-ck-compose] { rotate: .4deg; }
+html:is([data-ck-theme="postit"], [data-ck-theme="polaroid"], [data-ck-theme="scrap"]) [data-ck-compose]:focus-within { rotate: 0deg; }
+
+/* 은은하게: 메뉴는 바르게 */
+html[data-ck-deco="soft"][data-ck-theme] [data-ck-navroot] > * > :is(div, span) { rotate: 0deg !important; }
 
 /* 검색 목록 */
 html[data-ck-theme] form[role="search"] > div + div > div:has([role="listbox"]) { margin-top: 8px; background-color: var(--ck-card) !important; border: 1px solid var(--ck-line) !important; border-radius: min(var(--ck-round), 18px) !important; box-shadow: var(--ck-float) !important; }

@@ -12,7 +12,27 @@
 
   const SM = ':is(.w-refresh,.w-clock,.w-dday,.w-timer)';
 
+  // 비스듬히 들어온 빛 줄기. 유리 밖에서는 또렷하고 유리 뒤에서는 뿌예진다.
+  const beam = (a, b) => `linear-gradient(116deg,transparent 0 11%,${mix('#fff', a)} 11.1% 19%,transparent 19.1% 22%,${mix('#fff', b)} 22.1% 24%,transparent 24.1% 57%,${mix('#fff', b)} 57.1% 70%,transparent 70.1% 73%,${mix('#fff', a)} 73.1% 75%,transparent 75.1%)`;
+  const FR = 10; // 유리 틀의 두께
+
   const X = CK.styles = {
+    aero: {
+      name: '유리창',
+      back: (v, d) => `${beam(d ? 5 : 42, d ? 3 : 26)},${glow([64, 60, 6, 4, v.q1, 74], [60, 64, 98, 26, v.q2, 74], [70, 58, 40, 108, v.q3, 74])},var(--ck-page)`,
+      // 가운데는 글이 놓이는 흰 판, 둘레는 뒤가 비치는 유리 틀. 틀 위에 빛이 비스듬히 걸린다.
+      card: (v, d) => `border:${FR}px solid transparent;background:linear-gradient(${mix('var(--ck-card)', d ? 90 : 92)} 0 0) padding-box,linear-gradient(116deg,${mix('#fff', d ? 26 : 78)},${mix('#fff', d ? 7 : 26)} 90px,${mix('#fff', d ? 16 : 56)} 91px 150px,${mix('#fff', d ? 6 : 24)} 260px) border-box,linear-gradient(${mix('var(--ck-ink)', d ? 20 : 13)} 0 0) border-box;box-shadow:0 0 0 1px ${mix('var(--ck-ink)', d ? 46 : 34)},inset 0 0 0 1px ${mix('var(--ck-ink)', d ? 40 : 26)},0 10px 22px -14px ${mix('#000', d ? 90 : 60)}`,
+      line: true, round: true, glass: 'blur(12px) saturate(1.5)',
+      // 이어진 글은 틀의 옆면만 이어 붙인다
+      join: (v, d) => `background:linear-gradient(${mix('var(--ck-card)', d ? 90 : 92)} 0 0) padding-box,linear-gradient(${mix('#fff', d ? 9 : 34)} 0 0) border-box,linear-gradient(${mix('var(--ck-ink)', d ? 20 : 13)} 0 0) border-box;box-shadow:0 0 0 1px ${mix('var(--ck-ink)', d ? 46 : 34)},inset 1px 0 0 ${mix('var(--ck-ink)', d ? 40 : 26)},inset -1px 0 0 ${mix('var(--ck-ink)', d ? 40 : 26)}`,
+      page: (P, v, d) => `${P} [data-ck-cell] article{border-radius:max(0px,calc(var(--ck-round) - ${FR}px))!important}${P} ${CARD}::before{content:"";position:absolute;inset:-${FR}px;border-radius:var(--ck-round);box-shadow:inset 0 0 0 1px ${mix('#fff', d ? 28 : 88)};pointer-events:none}${P} [data-ck-card~="next"]::before{bottom:-30px}${P} [data-ck-card~="prev"]::before{top:-30px}`,
+      wcard: (v, d) => `border:0;background:linear-gradient(116deg,${mix('#fff', d ? 24 : 78)},${mix('#fff', d ? 7 : 28)} 90px,${mix('#fff', d ? 15 : 58)} 91px 150px,${mix('#fff', d ? 6 : 26)} 260px),linear-gradient(${mix('var(--ck-ink)', d ? 20 : 13)} 0 0);box-shadow:0 0 0 1px ${mix('var(--ck-ink)', d ? 46 : 34)},inset 0 0 0 1px ${mix('#fff', d ? 28 : 88)},0 10px 22px -14px ${mix('#000', d ? 90 : 60)}`,
+      title: 'text-shadow:0 0 4px var(--ck-card),0 0 8px var(--ck-card),0 0 12px var(--ck-card)',
+      body: `margin:0 ${FR}px ${FR}px;padding:12px;background:color-mix(in srgb,var(--ck-card) 92%,transparent);border-radius:max(4px,calc(var(--ck-round) - ${FR}px));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ck-ink) 26%,transparent)`,
+      btn: (v, d) => `background:linear-gradient(${mix('#fff', 26, 'var(--ck-fill)')},${mix('#fff', 9, 'var(--ck-fill)')} 50%,var(--ck-fill) 50.5%);border:0;box-shadow:inset 0 0 0 1px ${mix('#fff', d ? 26 : 44)},0 0 0 1px ${mix('var(--ck-ink)', 60)}`,
+      here: (v, d) => `background:linear-gradient(${mix('#fff', d ? 20 : 74)},${mix('#fff', d ? 9 : 34)} 50%,${mix('#fff', d ? 4 : 18)} 50.5%);box-shadow:inset 0 0 0 1px ${mix('#fff', d ? 26 : 88)},0 0 0 1px ${mix('var(--ck-ink)', d ? 44 : 30)}`,
+      well: (v, d) => `background:${mix('var(--ck-card)', d ? 60 : 72)};box-shadow:inset 0 0 0 1px ${mix('#fff', d ? 18 : 80)},0 0 0 1px ${mix('var(--ck-ink)', d ? 44 : 30)}`
+    },
     glass: { back: v => `${glow([70, 70, 8, 6, v.p1], [60, 70, 96, 40, v.p2], [70, 60, 40, 108, v.p3])},var(--ck-page)`, only: true },
     skeuo: {
       name: '스큐어모피즘',
@@ -158,11 +178,12 @@
     const P = `html[data-ck-theme="${id}"]`, H = `:host([data-skin="${id}"])`, W = `${H} .w:not(.bare)`; let p = '', s = '';
     // 바탕은 화면에 붙박인 한 장이라 스크롤할 때 다시 그리지 않는다
     if (x.back) p += `${P}:not([data-ck-bg="image"])::before{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none;background:${x.back(v, dark)}}`;
-    // 위쪽 탭 띠는 바탕이 비치게 해서 네모난 판처럼 뜨지 않게 한다
-    if (x.back) p += `${P} [data-testid="primaryColumn"] .r-6026j{background-color:${mix('var(--ck-page)', dark ? 62 : 46)}!important;backdrop-filter:blur(16px)!important}`;
+    // 위쪽 탭 줄은 카드와 같은 너비의 유리 한 장이 위에서 내려온 모양. 스크롤하면 글이 뒤로 비친다.
+    if (x.back && !x.deco) { const H1 = `${P} [data-testid="primaryColumn"] .r-6026j`, R = 'min(max(var(--ck-round),0px),22px)', sharp = ['cyber', 'memphis', 'paper', 'skeuo', 'wabi'].includes(id); p += `${H1}{margin:0 12px!important;border:0!important;border-radius:0 0 ${R} ${R}!important;background-color:${mix('var(--ck-card)', dark ? 74 : 70)}!important;backdrop-filter:blur(18px) saturate(1.5)!important;box-shadow:${sharp ? `0 0 0 1px ${mix('var(--ck-ink)', 18)}` : `inset 0 -1px 0 ${mix('#fff', dark ? 16 : 85)},inset 1px 0 0 ${mix('#fff', dark ? 10 : 60)},inset -1px 0 0 ${mix('#fff', dark ? 10 : 60)},0 1px 0 ${mix('var(--ck-ink)', 16)},0 8px 18px -14px ${mix('#000', dark ? 90 : 50)}`}!important}${H1} .r-j5o65s{border-color:transparent!important}@media(max-width:700px){${H1}{margin:0 6px!important}}`; }
     if (x.dark && !CK.xdark) p += `${P}{color-scheme:dark}${P} body{color:var(--ck-text)}${P} [style*="color: rgb(15, 20, 25)"]{color:var(--ck-text)!important}${P} [style*="background-color: rgb(255, 255, 255)"]{background-color:var(--ck-card)!important}`;
     if (x.only) return [p, ''];
     p += `${P} ${CARD}{${g(x.card)}}`; s += `${W}{${g(x.card)}${x.wcard ? ';' + g(x.wcard) : ''}${x.blur ? `;backdrop-filter:${x.blur}` : ''}}`;
+    if (x.glass) { p += `${P} ${CARD}{backdrop-filter:${x.glass}!important}`; s += `${W}{backdrop-filter:${x.glass}}`; }
     if (x.blur) p += `${P}[data-ck-bg] ${CARD}{backdrop-filter:${x.blur}}`;
     for (const n in x.n || {}) { p += `${P} ${x.round ? '[data-ck-card="card"]' : '[data-ck-card]'}[data-ck-n="${n}"]{${g(x.n[n])}}`; s += `${W}:nth-of-type(4n+${n}){${g(x.n[n])}}`; }
     // 이어진 글은 한 장처럼

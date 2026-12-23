@@ -270,7 +270,7 @@
       const slot = m => { const n = docked().filter(i => i !== it).findIndex(i => { const r = live.get(i.id)?.el.getBoundingClientRect(); return r && m.clientY < r.top + r.height / 2; }); return n < 0 ? 99 : n; };
       const over = m => { if (rack.hidden) return false; const r = rack.getBoundingClientRect(); return m.clientX > r.left && m.clientX < r.right && m.clientY > r.top - 40; };
       const mv = m => { if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
-        if (!moved && moving && it.dock) { const r = el.getBoundingClientRect(); it.w = Math.round(r.width); float(r); o.x = r.left; o.y = r.top; o.w = it.w; }
+        if (!moved && moving && it.dock) { const r = el.getBoundingClientRect(); it.w = el.offsetWidth; float(r); o.x = r.left; o.y = r.top; o.w = it.w; }
         moved = true; if (moving) rack.classList.toggle('drop', dockable(d) && over(m)); el.classList.add('drag'); fn(m.clientX - sx, m.clientY - sy, o); place(); };
       const up = u => { rack.classList.remove('drop'); host.removeAttribute('data-drag'); removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); el.classList.remove('drag'); if (moved && moving && dockable(d) && over(u)) CK.dockWidget(it.id, slot(u)); if (moved && moving) settle(); if (moved) { el.addEventListener('click', c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); setTimeout(() => el.dispatchEvent(new CustomEvent('ck-dragend'))); store(); } };
       host.setAttribute('data-drag', ''); addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
@@ -367,7 +367,7 @@
   :host([data-skin=blueprint]) .w:not(.bare){border:1.5px solid var(--ck-ink);border-radius:0;box-shadow:none}
   :host([data-skin=news]) .w:not(.bare){border-radius:0;border-top:4px double var(--ck-text);border-bottom:1px solid var(--ck-text)}
   :host([data-skin=polaroid]) .w:not(.bare),:host([data-skin=ticket]) .w:not(.bare){border-radius:3px;box-shadow:var(--ck-float)}
-  :host([data-skin=aero]) .w:not(.bare){border:6px solid var(--ck-soft);box-shadow:var(--ck-raise)}
+  :host(:is([data-skin=postit],[data-skin=polaroid],[data-skin=scrap])) .rack:not(.drawer)>.w:not(.bare){rotate:.6deg}:host(:is([data-skin=postit],[data-skin=polaroid],[data-skin=scrap])) .rack:not(.drawer)>.w:not(.bare):nth-of-type(even){rotate:-.5deg}
   .w-bar{display:flex;align-items:center;gap:2px;flex:none;height:36px;padding:0 6px 0 14px;cursor:grab;touch-action:none;user-select:none}
   .w.drag,.w.drag .w-bar{cursor:grabbing}
   .w-name{flex:1;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
