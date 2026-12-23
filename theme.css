@@ -385,7 +385,8 @@ html[data-ck-mini]::-webkit-scrollbar { width: 9px; } html[data-ck-mini]::-webki
 html[data-ck-theme] :is([data-testid="GrokDrawerHeader"], [data-testid="chat-drawer-main"]) { border-radius: min(calc(var(--ck-round) + 4px), 20px) !important; }
 
 /* 움직이지 않고 색으로만 대답하기 */
-[data-ck-navhover="tint"] > :is(a, button):hover > :is(div, span) { box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--ck-ink) 7%, transparent); }
+[data-ck-navhover="tint"] > :is(a, button):hover > :is(div, span) { background-image: linear-gradient(color-mix(in srgb, var(--ck-ink) 9%, transparent) 0 0); }
+[data-ck-navhover="tint"]:not([data-ck-navstyle="chips"]) > :is(a, button):not([data-ck-here]):hover > :is(div, span) { background-color: transparent !important; }
 html[data-ck-hover="tint"] [data-ck-card] { transition: border-color .15s; }
 html[data-ck-hover="tint"] [data-ck-card]:hover { border-color: color-mix(in srgb, var(--ck-ink) 45%, var(--ck-line)); }
 
@@ -398,6 +399,7 @@ html[data-ck-quietnum] header nav [aria-live="polite"] * { opacity: 0; }
 /* 집중 보기 */
 html[data-ck-focus] [data-testid="sidebarColumn"] { opacity: 0; pointer-events: none; }
 html[data-ck-focus] [data-ck-compose] { display: none !important; }
+html[data-ck-focus] body::before { opacity: 0 !important; }
 html[data-ck-focus] header[role="banner"] { opacity: .16; transition: opacity .18s; }
 html[data-ck-focus] header[role="banner"]:is(:hover, :focus-within) { opacity: 1; }
 

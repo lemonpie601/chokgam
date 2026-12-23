@@ -232,7 +232,7 @@
       CK.board && act('M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5', '그림판', () => CK.board.open()),
       flip('M12 3.5l1.7 5.3 5.3 1.7-5.3 1.7L12 17.5l-1.7-5.3L5 10.5l5.3-1.7zM19 16v4M17 18h4', 'AI 표기 자동', !!CK.S.ai, () => CK.set('ai', !CK.S.ai), 'ai'),
       flip('M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM4 20L20 4', '사진 가리기', !!CK.S.shy, () => CK.set('shy', !CK.S.shy), 'shy'),
-      flip('M4 6h16M7 12h10M10 18h4', '집중 보기', !!CK.S.focus, () => CK.toggleFocus(), 'focus'),
+      flip('M4 6h16M7 12h10M10 18h4', '집중 보기', !!CK.S.focus, () => { CK.toggleFocus(); setOut(false); }, 'focus'),
       flip('M4 7h11v11H4zM9 4h11v11h-2', '원래 X 보기', !!CK.paused, () => CK.pause(!CK.paused), 'peek')
     ].filter(Boolean));
   }
