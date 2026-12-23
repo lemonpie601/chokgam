@@ -198,6 +198,12 @@ html[data-ck-theme="postit"] [data-ck-navroot][data-ck-navstyle="chips"] > :nth-
 [data-ck-tight="1"] > :is(a, button) > :is(div, span) { padding-top: 7px !important; padding-bottom: 7px !important; }
 [data-ck-tight="2"] > :is(a, button) > :is(div, span) { padding-top: 4px !important; padding-bottom: 4px !important; }
 [data-ck-tight="3"] > :is(a, button) > :is(div, span) { padding-top: 1px !important; padding-bottom: 1px !important; }
+/* 한 칸씩 떨어진 알약은 좁아져도 사이를 남긴다. 간격 대신 알약 높이를 줄인다. */
+[data-ck-tight="1"][data-ck-navstyle="chips"] > :is(a, button) { padding-top: 3px !important; padding-bottom: 3px !important; }
+[data-ck-tight="1"][data-ck-navstyle="chips"] > :is(a, button) > :is(div, span) { padding-top: 6px !important; padding-bottom: 6px !important; }
+[data-ck-tight="2"][data-ck-navstyle="chips"] > :is(a, button) { padding-top: 3px !important; padding-bottom: 3px !important; }
+[data-ck-tight="2"][data-ck-navstyle="chips"] > :is(a, button) > :is(div, span) { padding-top: 3px !important; padding-bottom: 3px !important; }
+[data-ck-tight="3"][data-ck-navstyle="chips"] > :is(a, button) { padding-top: 2px !important; padding-bottom: 2px !important; }
 [data-ck-tight][data-ck-navstyle="card"] { padding-top: 2px !important; padding-bottom: 2px !important; margin-top: 0 !important; margin-bottom: 4px !important; }
 /* 물들기: 왼쪽에서 잉크가 차오른다 */
 [data-ck-navhover="fill"] > :is(a, button) > :is(div, span) { background-image: linear-gradient(var(--ck-ink) 0 0) !important; background-repeat: no-repeat !important; background-size: 0% 100% !important; transition: background-size .22s cubic-bezier(.2, .8, .3, 1), color .1s !important; }

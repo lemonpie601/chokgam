@@ -48,10 +48,13 @@
     fit(n);
   };
   // 창이 낮아 게시 단추가 아래 계정 단추와 겹치면 메뉴를 한 단계씩 촘촘하게 한다
-  let fitKey = '';
+  let fitKey = '', fitT;
   function fit(n) {
     const key = [innerHeight, innerWidth, n.childElementCount, items().filter(a => a.offsetHeight).length, CK.S.navStyle, CK.S.theme, CK.S.font].join();
-    if (key === fitKey) return; fitKey = key;
+    if (key === fitKey) return; fitKey = key; measure(n);
+    clearTimeout(fitT); fitT = setTimeout(() => n.isConnected && measure(n), 180); // 새 재질의 테두리와 글꼴이 다 입혀진 뒤 한 번 더 잰다
+  }
+  function measure(n) {
     const acc = $('[data-testid="SideNav_AccountSwitcher_Button"]'), post = $('[data-testid="SideNav_NewTweet_Button"]') || n;
     n.removeAttribute('data-ck-tight');
     // X 는 메뉴가 넘치면 왼쪽 칸 안에 스크롤 막대를 만든다. 넘치지 않을 때까지 줄인다.
