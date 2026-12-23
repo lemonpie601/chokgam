@@ -94,9 +94,9 @@
     memphis: {
       name: '멤피스',
       back: v => `${svg(360, 360, `<g fill="none" stroke-linecap="round" stroke-width="6"><path d="M36 60l14-14 14 14 14-14 14 14 14-14" stroke="${v.v1}"/><path d="M250 214c10-16 20-16 30 0s20 16 30 0" stroke="${v.v3}"/><path d="M204 44l34 12-28 24z" stroke="${v.v2}"/><path d="M70 262h40M90 242v40" stroke="${v.v3}"/></g><circle cx="300" cy="88" r="13" fill="${v.v2}"/><path d="M160 170a22 22 0 0 1 44 0z" fill="${v.v1}"/><g fill="${v.text}"><circle cx="36" cy="180" r="3"/><circle cx="50" cy="180" r="3"/><circle cx="64" cy="180" r="3"/><circle cx="36" cy="194" r="3"/><circle cx="50" cy="194" r="3"/><circle cx="64" cy="194" r="3"/></g><path d="M232 306h48v16h-48z" fill="${v.v1}"/>`, 'opacity=".3"')} 0 0/360px,var(--ck-page)`,
-      card: () => 'border:2px solid var(--ck-text);border-radius:4px;box-shadow:7px 7px 0 var(--ck-v1)', line: true, n: { 1: () => 'box-shadow:7px 7px 0 var(--ck-v2)', 3: () => 'box-shadow:7px 7px 0 var(--ck-v3)' },
+      card: () => 'border:2px solid var(--ck-text);border-radius:4px;--hard:var(--ck-v1);box-shadow:7px 7px 0 var(--hard)', line: true, n: { 1: () => '--hard:var(--ck-v2)', 3: () => '--hard:var(--ck-v3)' },
       btn: () => 'border:2px solid var(--ck-text);border-radius:4px;box-shadow:4px 4px 0 var(--ck-v2)', well: () => 'border-radius:4px;box-shadow:inset 0 0 0 2px var(--ck-text)', here: () => 'background:var(--ck-v2);border-radius:4px;color:#14181d', hereText: '#14181d',
-      page: P => `${P} [data-ck-wrap]{padding-right:20px!important}`
+      page: P => `${P} [data-ck-wrap]{padding-right:20px!important}${P} [data-ck-card~="prev"]{box-shadow:7px 7px 0 var(--hard),7px 0 0 var(--hard)!important;border-top-left-radius:0!important;border-top-right-radius:0!important}${P} [data-ck-card~="next"]{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}`
     },
     blob: {
       name: '블롭모피즘',
@@ -119,6 +119,8 @@
     },
     holo: {
       name: '홀로그래픽',
+      // 이어진 글은 위아래로 색이 변하지 않게 해서 테두리가 어긋나지 않는다
+      page: (P, v, d) => `${P} [data-ck-card][data-ck-n]:is([data-ck-card~="next"],[data-ck-card~="prev"]){background:linear-gradient(var(--ck-card) 0 0) padding-box,${(d ? foilD : foil).replace('115deg', '90deg')} border-box!important}`,
       back: (v, d) => `linear-gradient(${mix('var(--ck-page)', d ? 86 : 72)} 0 0),${d ? foilD : foil},var(--ck-page)`,
       card: (v, d) => `border:3px solid transparent;background:linear-gradient(var(--ck-card) 0 0) padding-box,${d ? foilD : foil} border-box;box-shadow:none`, line: true,
       n: { 1: (v, d) => `background:linear-gradient(var(--ck-card) 0 0) padding-box,${(d ? foilD : foil).replace('115deg', '205deg')} border-box`, 3: (v, d) => `background:linear-gradient(var(--ck-card) 0 0) padding-box,${(d ? foilD : foil).replace('115deg', '295deg')} border-box` },
@@ -127,6 +129,8 @@
     },
     cyber: {
       name: '사이버펑크', dark: true,
+      // 모서리 꺾쇠는 이어진 묶음의 맨 위와 맨 아래에만
+      page: P => { const L = 'linear-gradient(var(--ck-v2) 0 0)', A = `${L} 0 0/22px 2px no-repeat,${L} 0 0/2px 22px no-repeat`, B = `${L} 100% 100%/22px 2px no-repeat,${L} 100% 100%/2px 22px no-repeat`; return `${P} [data-ck-card~="next"]{background:${A},var(--ck-card)!important;background-origin:border-box!important}${P} [data-ck-card~="prev"]{background:${B},var(--ck-card)!important;background-origin:border-box!important}${P} [data-ck-card~="prev"][data-ck-card~="next"]{background:var(--ck-card)!important}`; },
       back: () => `linear-gradient(${mix('var(--ck-ink)', 7)} 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,${mix('var(--ck-ink)', 7)} 1px,transparent 1px) 0 0/44px 44px,var(--ck-page)`,
       card: () => { const L = 'linear-gradient(var(--ck-v2) 0 0)'; return `background:${L} 0 0/22px 2px no-repeat,${L} 0 0/2px 22px no-repeat,${L} 100% 100%/22px 2px no-repeat,${L} 100% 100%/2px 22px no-repeat,var(--ck-card);background-origin:border-box;border:1px solid ${mix('var(--ck-ink)', 34)};border-radius:0;box-shadow:none`; }, line: true,
       font: MONO, who: 'letter-spacing:-.02em',

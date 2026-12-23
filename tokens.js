@@ -101,7 +101,7 @@
     if (t === 'postit') { v.raise = `0 1px 2px ${alpha(deep, .25)}, 0 ${6 + 12 * d}px ${8 + 10 * d}px ${-6 - 6 * d}px ${alpha(deep, dark ? .9 : .5)}`; v.pill = sh(3, .4); v.sink = `inset 0 1px 3px ${alpha(deep, .25)}`; }
     if (t === 'scrap') { v.raise = `0 0 0 1px ${alpha(deep, .1)}, ${sh(3 + 6 * d, .45)}`; v.pill = sh(3, .4); v.sink = `inset 0 0 0 1px ${v.line}`; }
     if (t === 'crayon') { v.sink = `inset 0 0 0 2px ${v.line}`; v.edge = `2px solid ${v.ink}`; }
-    if (t === 'comic') { const n = 2 + 6 * d; v.raise = `${n}px ${n}px 0 ${v.text}`; v.pill = `${n * .5}px ${n * .5}px 0 ${v.text}`; v.sink = `inset 2px 2px 0 ${alpha(v.text, .25)}`; v.edge = `2.5px solid ${v.text}`; }
+    if (t === 'comic') { const n = 2 + 6 * d; v.raise = `${n}px ${n}px 0 ${v.text}`; v.drop = `${n}px 0 0 ${v.text}`; v.pill = `${n * .5}px ${n * .5}px 0 ${v.text}`; v.sink = `inset 2px 2px 0 ${alpha(v.text, .25)}`; v.edge = `2.5px solid ${v.text}`; }
     if (t === 'retro') {
       const hi = dark ? lch(.48, C(.02), h) : '#ffffff', lo = lch(dark ? .1 : .45, C(.03), h), mid = lch(dark ? .2 : .68, C(.03), h);
       v.raise = `inset 2px 2px 0 ${hi}, inset -2px -2px 0 ${mid}, 0 0 0 1px ${lo}`; v.pill = v.raise; v.sink = `inset 2px 2px 0 ${mid}, inset -2px -2px 0 ${hi}`;
@@ -109,7 +109,7 @@
     if (t === 'pixel') { const n = 2 + Math.round(2 * d), e = v.ink; v.raise = `${n}px 0 0 ${e}, -${n}px 0 0 ${e}, 0 ${n}px 0 ${e}, 0 -${n}px 0 ${e}`; v.pill = `0 ${n}px 0 ${lch(dark ? .5 : .3, C(.1), h)}`; v.sink = `inset 0 0 0 2px ${v.line}`; }
     if (['polaroid', 'ticket', 'felt', 'lace'].includes(t)) { v.raise = t === 'polaroid' ? `0 0 0 1px ${alpha(deep, .08)}, ${sh(4 + 8 * d, .42)}` : t === 'felt' ? `0 ${2 + 3 * d}px ${3 + 5 * d}px ${alpha(deep, .35)}` : 'none'; v.pill = sh(3, .4); v.sink = `inset 0 0 0 1px ${v.line}`; }
     if (t === 'bubble') { v.raise = sh(3 + 4 * d, .22); v.pill = sh(3, .3); v.sink = `inset 0 0 0 1px ${v.line}`; }
-    if (t === 'brutal') { const n = 3 + 6 * d; v.raise = `${n}px ${n}px 0 ${v.text}`; v.pill = `${n * .6}px ${n * .6}px 0 ${v.text}`; v.sink = `inset 0 0 0 2px ${v.text}`; v.edge = `3px solid ${v.text}`; }
+    if (t === 'brutal') { const n = 3 + 6 * d; v.raise = `${n}px ${n}px 0 ${v.text}`; v.drop = `${n}px 0 0 ${v.text}`; v.pill = `${n * .6}px ${n * .6}px 0 ${v.text}`; v.sink = `inset 0 0 0 2px ${v.text}`; v.edge = `3px solid ${v.text}`; }
     if (t === 'news') { v.sink = `inset 0 0 0 1px ${v.line}`; v.edge = `1px solid ${v.text}`; }
     if (t === 'blueprint') { v.sink = `inset 0 0 0 1px ${v.ink}`; v.edge = `1.5px solid ${v.ink}`; }
     if (t === 'material') { v.pill = `0 1px 2px ${alpha('#000000', .28)}`; } if (t === 'skeuo') { v.sink = `inset 0 2px 4px ${alpha('#000000', .24)}`; v.pill = `0 1px 2px ${alpha('#000000', .4)}`; }
@@ -130,7 +130,7 @@
     v.float = t === 'raw' || t === 'swiss' || t === 'editorial' ? `0 0 0 1px ${v.text}` : t === 'flat' || t === 'minimal' ? `0 0 0 1px ${v.line}, 0 6px 18px -8px ${alpha(deep, dark ? .8 : .28)}` : `0 0 0 1px ${v.line}, 0 10px 30px -6px ${alpha(deep, dark ? .8 : .38)}`;
     return v;
   }
-  const KEYS = ['page', 'card', 'well', 'ink', 'onink', 'fill', 'onfill', 'text', 'muted', 'line', 'round', 'gap', 'raise', 'pill', 'sink', 'float', 'edge', 'soft', 'lace', 'crayon', 'note0', 'note1', 'note2', 'note3', 'note4', 'p1', 'p2', 'p3', 'q1', 'q2', 'q3', 'v1', 'v2', 'v3'];
+  const KEYS = ['page', 'card', 'well', 'ink', 'onink', 'fill', 'onfill', 'text', 'muted', 'line', 'round', 'gap', 'raise', 'drop', 'pill', 'sink', 'float', 'edge', 'soft', 'lace', 'crayon', 'note0', 'note1', 'note2', 'note3', 'note4', 'p1', 'p2', 'p3', 'q1', 'q2', 'q3', 'v1', 'v2', 'v3'];
   function apply(el, s, dark) {
     const v = build(s, dark);
     for (const k of KEYS)

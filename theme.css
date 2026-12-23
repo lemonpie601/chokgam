@@ -48,10 +48,14 @@ html[data-ck-theme] [data-ck-wrap~="next"] { padding-bottom: 0; }
 html[data-ck-theme] [data-ck-card~="next"] { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; clip-path: inset(-48px -48px 0 -48px); }
 /* X 가 칸 높이를 반올림해 놓아서 화면 배율에 따라 칸 사이가 1px 까지 벌어진다. 윗글을 아랫글 밑으로 조금 더 깔아 바탕이 비치지 않게 한다. */
 html[data-ck-theme] [data-ck-wrap~="next"] { border-bottom-width: 0 !important; }
-html[data-ck-theme] [data-ck-card~="next"] { --bleed: 3px; padding-bottom: var(--bleed) !important; margin-bottom: calc(var(--bleed) * -1) !important; }
+html[data-ck-theme] [data-ck-card~="next"] { --bleed: 4px; padding-bottom: var(--bleed) !important; margin-bottom: calc(var(--bleed) * -1) !important; }
 html:is([data-ck-theme="glass"], [data-ck-theme="liquid"], [data-ck-theme="aurora"], [data-ck-theme="aero"]) [data-ck-card~="next"] { --bleed: 2px; }
-html[data-ck-theme] [data-ck-card~="prev"] { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; clip-path: inset(1px -48px -48px -48px); }
-html[data-ck-theme] [data-ck-card~="prev"][data-ck-card~="next"] { clip-path: inset(1px -48px 0); }
+html:is([data-ck-theme="glass"], [data-ck-theme="liquid"], [data-ck-theme="aurora"], [data-ck-theme="aero"]) [data-ck-card] { --cut: 1px; }
+html[data-ck-theme="retro"] [data-ck-card~="next"] { --bleed: 6px; } html[data-ck-theme="retro"] [data-ck-card~="prev"] { --cut: 3px; }
+html[data-ck-theme] [data-ck-card~="prev"] { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; clip-path: inset(var(--cut, 2px) -48px -48px -48px); }
+html[data-ck-theme] [data-ck-card~="prev"][data-ck-card~="next"] { clip-path: inset(var(--cut, 2px) -48px 0); }
+/* 비스듬한 그림자는 카드보다 아래에서 시작한다. 이어진 글은 옆 띠를 맨 위부터 채워 끊기지 않게 한다. */
+html:is([data-ck-theme="brutal"], [data-ck-theme="comic"]) [data-ck-card~="prev"] { box-shadow: var(--ck-raise), var(--ck-drop); }
 /* 이어진 글은 안쪽 음영과 위아래 그림자를 빼서 한 장처럼 보이게 */
 html:is([data-ck-theme="clay"], [data-ck-theme="glass"]) :is([data-ck-card~="next"], [data-ck-card~="prev"]) { box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--ck-ink) 26%, transparent); }
 html[data-ck-theme="neu"] :is([data-ck-card~="next"], [data-ck-card~="prev"]) { box-shadow: 6px 0 12px color-mix(in srgb, var(--ck-ink) 20%, transparent), -6px 0 12px color-mix(in srgb, #fff 70%, transparent); }
@@ -85,6 +89,9 @@ html[data-ck-theme="crayon"] [data-ck-card~="next"] { border-bottom-width: 0 !im
 html[data-ck-theme="crayon"] [data-ck-card~="prev"] { border-top-width: 0 !important; border-image-width: 0 14px 14px !important; }
 html[data-ck-theme="crayon"] [data-ck-card~="prev"][data-ck-card~="next"] { border-image-width: 0 14px !important; }
 html[data-ck-theme="crayon"] [data-ck-cell] article { padding-left: 12px; padding-right: 12px; }
+
+html[data-ck-theme="crayon"] [data-ck-card][data-ck-card~="next"] { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+html[data-ck-theme="crayon"] [data-ck-card][data-ck-card~="prev"] { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 
 /* 플랫: 그림자 없이 얇은 선 하나 */
 html[data-ck-theme="flat"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { outline: 1px solid var(--ck-line); outline-offset: -1px; }

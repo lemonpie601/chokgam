@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "촉감 - X 꾸미기",
   "short_name": "촉감",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "X를 클레이, 포스트잇, 크레용 같은 재질로 바꾸고 위젯, 그림판, 작은 창, AI 표기 자동 켜기를 더합니다.",
   "minimum_chrome_version": "111",
   "permissions": [
