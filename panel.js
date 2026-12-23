@@ -18,19 +18,27 @@
   // 견본 조각: 그 테마의 실제 값으로 그린 작은 화면
   function sample(s) {
     const full = { ...CK.S, ...s }, box = el('i', { class: 'smp' }), card = el('i', { class: 'smp-c smp-' + full.theme });
-    Chokgam.apply(box, { ...full, theme: full.theme === 'off' ? 'flat' : full.theme }, CK.dark);
+    Chokgam.apply(box, { ...full, theme: full.theme === 'off' ? 'flat' : full.theme }, CK.dark || !!CK.styles[full.theme]?.dark);
     const p = CK.patternCss(full.pattern, { ...full, patSize: 55 });
     box.style.background = p ? `var(--ck-page) ${p.image} 0 0/${p.size}` : 'var(--ck-page)';
     const like = full.icons && full.icons.like;
+    CK.styleSample(box, card, full);
     card.append(CK.shapeEl(like && CK.shapes[like] ? like : 'heart', 15));
     box.append(card);
     return box;
   }
-  const THEMES = [['flat', '플랫'], ['clay', '클레이'], ['neu', '뉴모'], ['glass', '유리'], ['postit', '포스트잇'], ['crayon', '크레용'], ['scrap', '다꾸'], ['comic', '만화'], ['retro', '옛날 창'], ['pixel', '도트'], ['polaroid', '폴라로이드'], ['ticket', '티켓'], ['felt', '펠트'], ['news', '신문'], ['bubble', '말풍선'], ['blueprint', '설계도'], ['lace', '레이스'], ['aero', '유리창'], ['brutal', '브루탈'], ['candy', '사탕'], ['off', '원래 X']];
+  const THEMES = {
+    '요즘 화면': [['flat', '플랫'], ['minimal', '미니멀리즘'], ['material', '머티리얼'], ['bento', '벤토'], ['neu', '뉴모피즘'], ['clay', '클레이모피즘'], ['glass', '글래스모피즘'], ['liquid', '리퀴드 글래스']],
+    '빛과 색': [['aurora', '오로라'], ['mesh', '메시 그라데이션'], ['holo', '홀로그래픽'], ['blob', '블롭모피즘'], ['cyber', '사이버펑크'], ['aero', '유리창']],
+    '그래픽': [['swiss', '스위스'], ['editorial', '에디토리얼'], ['brutal', '뉴브루탈리즘'], ['raw', '브루탈리즘'], ['memphis', '멤피스'], ['deco', '아르데코'], ['comic', '만화'], ['bubble', '말풍선']],
+    '물건과 종이': [['skeuo', '스큐어모피즘'], ['paper', '페이퍼'], ['wabi', '와비사비'], ['postit', '포스트잇'], ['scrap', '다꾸'], ['polaroid', '폴라로이드'], ['ticket', '티켓'], ['news', '신문'], ['blueprint', '설계도'], ['felt', '펠트'], ['lace', '레이스'], ['crayon', '크레용'], ['candy', '사탕']],
+    '옛날 컴퓨터': [['retro', '옛날 창'], ['pixel', '도트']],
+    '벗기': [['off', '원래 X']]
+  };
   const TINTS = [['#8b7bc0', '연보라'], ['#6b6d75', '먹색'], ['#c4627f', '장미'], ['#dd6d92', '딸기'], ['#d07a35', '귤'], ['#c9a13b', '꿀'], ['#5d9468', '풀잎'], ['#3d8fa8', '바다'], ['#4a8fb5', '물빛'], ['#5a68b8', '밤하늘'], ['#a33b4a', '와인'], ['#a8744f', '밀크티'], ['#7a8c3f', '올리브'], ['#2f7d6b', '에메랄드'], ['#9ab8d6', '아기 하늘'], ['#e39ab3', '벚꽃'], ['#6d4b8f', '포도'], ['#b04fa0', '자수정'], ['#e0563f', '토마토'], ['#33363d', '숯']];
 
   const PICKS = ['clean', 'mono', 'note', 'jelly', 'cat', 'night', 'gothic', 'berry', 'retro', 'postit', 'scrap'];
-  const KIND = { 추천: 0, 전체: null, 깔끔: ['flat', 'neu', 'glass', 'clay', 'aero'], 종이: ['postit', 'scrap', 'polaroid', 'ticket', 'news', 'blueprint'], 손맛: ['crayon', 'felt', 'lace', 'candy', 'bubble'], 강렬: ['comic', 'retro', 'pixel', 'brutal'] };
+  const KIND = { 추천: 0, 전체: null, 깔끔: ['flat', 'neu', 'glass', 'clay', 'aero', 'minimal', 'material', 'bento', 'liquid'], 종이: ['postit', 'scrap', 'polaroid', 'ticket', 'news', 'blueprint'], 손맛: ['crayon', 'felt', 'lace', 'candy', 'bubble'], 강렬: ['comic', 'retro', 'pixel', 'brutal'] };
   let kind = '추천';
   const shown = () => kind === '추천' ? [...new Set([...(CK.used || []), ...PICKS])].filter(k => CK.concepts[k]).slice(0, 9).map(k => [k, CK.concepts[k]]) : Object.entries(CK.concepts).filter(([, c]) => !KIND[kind] || KIND[kind].includes(c.set.theme));
   const TABS = {
@@ -42,7 +50,7 @@
       group('내 컨셉', mine.length > 0 && el('div', { class: 'grid3' }, mine.map((c, i) => el('div', {}, el('button', { type: 'button', class: 'tile', style: { width: '100%' }, onclick: () => { CK.useConcept('', c); draw(); } }, sample(c.set), el('span', {}, c.name)), el('button', { type: 'button', class: 'pick-del', 'aria-label': c.name + ' 지우기', onclick: async () => { mine = mine.filter((_, n) => n !== i); await CK.local.set('mine', mine); draw(); } }, '지우기')))),
         (() => { const i = el('input', { class: 'field', placeholder: '이름 짓기', maxlength: '20', 'aria-label': '내 컨셉 이름' }); const save = async () => { mine = [...mine, { name: i.value.trim() || '내 컨셉 ' + (mine.length + 1), set: CK.lookOf() }]; await CK.local.set('mine', mine); draw(); }; i.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) save(); }); return el('div', { class: 'wn-row' }, i, el('button', { type: 'button', class: 'btn', onclick: save }, '지금 모습 저장')); })())]],
     look: ['재질', () => [
-      group('재질', el('div', { class: 'grid4' }, THEMES.map(([id, n]) => el('button', { type: 'button', class: 'tile', 'aria-pressed': String(CK.S.theme === id), onclick: () => { CK.set('theme', id); draw(); } }, sample({ theme: id, pattern: 'none' }), el('span', {}, n))))),
+      ...Object.entries(THEMES).map(([t, l]) => group(t, el('div', { class: 'grid4' }, l.map(([id, n]) => el('button', { type: 'button', class: 'tile', 'aria-pressed': String(CK.S.theme === id), onclick: () => { CK.set('theme', id); draw(); } }, sample({ theme: id, pattern: 'none' }), el('span', {}, n)))))),
       group('색', el('div', { class: 'tints' }, TINTS.map(([v, n]) => el('button', { type: 'button', title: n, 'aria-label': n, 'aria-pressed': String(CK.S.tint === v), style: { background: v }, onclick: () => { CK.set('tint', v); draw(); } })), (() => { const i = el('input', { type: 'color', value: CK.S.tint, 'aria-label': '색 직접 고르기', title: '직접 고르기', oninput: () => CK.set('tint', i.value), onchange: () => draw() }); return i; })())),
       group('', slide('round', '둥글기', 0, 32), slide('depth', '입체감', 20, 100), slide('gap', '글 간격', 2, 36)),
       group('글씨', toggle('fontAll', '본문까지 이 글꼴로', '끄면 이름, 메뉴, 단추에만 써서 글이 잘 읽혀요.'), el('div', { class: 'fonts' }, [{ id: '', name: '원래대로' }, ...CK.fonts.list()].map(f => el('div', { class: 'font' },
@@ -110,6 +118,7 @@
     tool: ['기능', () => [
       group('올릴 때', toggle('ai', '그림 올리면 AI 표기 켜기', 'GIF 검색으로 붙인 것은 빼고 켭니다.')),
       group('창 띄우기', pick([['in', '화면 안에'], ['out', '따로 뜨는 창']], CK.S.winMode, v => CK.set('winMode', v)), el('p', { class: 'hint' }, '계정, 채팅, 멘션을 여는 창이에요. 화면 안에는 다섯 개까지 띄워요.')),
+      group('누르기', toggle('easyTap', '단추 누르기 쉽게', '마음이나 재게시를 살짝 빗나가게 눌러도 글이 열리지 않고 가까운 단추가 눌려요.')),
       group('사람', toggle('preview', '이름 우클릭으로 계정 창 열기', 'Shift를 누르고 우클릭하면 원래 메뉴가 나와요.'), toggle('mention', '멘션만 골라 알림 받기', '멘션 화면이 고정 탭으로 하나 열려요. 그래서 X의 알림 숫자가 먼저 지워질 수 있어요.'), toggle('pin', '글에 떼기 단추 달기', '글을 포스트잇으로 떼어 화면에 붙여요.')),
       group('마음 편하게', toggle('quietNum', '숫자 가리기', '마음과 재게시, 조회 수를 숨겨요. 글에 마우스를 올리면 보여요. 알림은 숫자 대신 점으로 알려요.'), toggle('seenMark', '지난번에 본 자리', '홈에서 어디까지 봤는지 한 줄로 알려 줘요. 멈추기 좋은 자리예요.')),
       group('읽기', toggle('shy', '사진 가리기', '밖에서 볼 때 사진과 영상을 뿌옇게 해요. 마우스를 올리면 보여요.'), toggle('readable', '글자 또렷하게', '흐린 글자를 진하게, 무늬와 비침을 옅게 해요.')),

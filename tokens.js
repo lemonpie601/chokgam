@@ -3,7 +3,7 @@
   const DEFAULTS = {
     theme: 'flat', tint: '#8b7bc0', round: 16, depth: 60, gap: 10, font: '',
     pattern: 'none', patSize: 100, patStrong: 24, bgImage: '', bgDim: 25, bgBlur: 0,
-    icons: {}, logo: '', loader: '', bar: 'icon', barIcon: '', css: '', photo: 'auto', loadAnim: 'walk', deco: 'soft', concept: '', winMode: 'in', sharp: true, focus: false, quietNum: false, seenMark: true, barTrail: false, quiet: 0,
+    icons: {}, logo: '', loader: '', bar: 'icon', barIcon: '', css: '', photo: 'auto', loadAnim: 'walk', deco: 'soft', concept: '', winMode: 'in', easyTap: true, sharp: true, focus: false, quietNum: false, seenMark: true, barTrail: false, quiet: 0,
     avatar: '', cursor: '', navStyle: 'clear', navHover: 'tint', navBurger: true, navHide: {}, iconHover: 'none', avHover: 'none',
     enterAnim: 'none', hoverAnim: 'tint', btnAnim: 'press', pageAnim: 'none', bgMove: 'none', widgetAnim: 'fade',
     fxStyle: 'float', likeAnim: 'soft', rtAnim: 'soft', bmAnim: 'soft', replyAnim: 'none', animSpeed: 100, fxRing: false, fxCount: 0, fxSize: 100, fxSpread: 100,
@@ -43,8 +43,19 @@
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const alpha = (hex, a) => `rgba(${rgb(hex).join(',')},${a.toFixed(3)})`;
 
+  // 디자인 스타일의 색 뼈대: l 밝을 때 [바탕, 카드], d 어두울 때, pc·cc 바탕과 카드의 색기, round·gap 은 모양이 정해진 것만
+  const MORE = {
+    skeuo: { l: [.87, .955], d: [.2, .275], pc: .02 }, liquid: { l: [.95, .99], d: [.19, .27], pc: .02, round: r => Math.max(r, 24), pale: 1 },
+    material: { l: [.985, .95], d: [.165, .225], pc: .008, cc: .022 }, bento: { l: [.945, .995], d: [.16, .225], pc: .01, round: r => Math.max(r, 24), gap: g => Math.max(g, 14), pale: 1 },
+    swiss: { l: [.99, .99], d: [.165, .165], pc: 0, cc: 0, round: () => 0, gap: g => Math.max(g, 18), hot: 1 }, minimal: { l: [.993, .993], d: [.17, .17], pc: .002, cc: .002, round: r => Math.min(r, 8) },
+    raw: { l: [.95, 1], d: [.14, .18], pc: 0, cc: 0, round: () => 0, mono: 1 }, memphis: { l: [.965, 1], d: [.18, .235], pc: .012, round: r => Math.min(r, 4), gap: g => Math.max(g, 16) },
+    blob: { l: [.955, .995], d: [.18, .245], pc: .015, round: r => Math.max(r, 20), gap: g => Math.max(g, 14), pale: 1 }, aurora: { l: [.965, .99], d: [.15, .215], pc: .012, pale: 1 }, mesh: { l: [.93, .995], d: [.2, .22], pc: .02, pale: 1 },
+    holo: { l: [.955, .995], d: [.18, .225], pc: .008, gap: g => Math.max(g, 12), pale: 1 }, cyber: { l: [.13, .18], d: [.13, .18], pc: .02, cc: .02, round: () => 0, neon: 1 },
+    editorial: { l: [.985, .985], d: [.17, .17], pc: .003, cc: .003, round: () => 0, gap: g => Math.max(g, 20), mono: 1 }, paper: { l: [.925, .985], d: [.18, .24], pc: .01, round: () => 2, gap: g => Math.max(g, 12) },
+    deco: { l: [.91, .985], d: [.17, .215], pc: .03, round: () => 0, gap: g => Math.max(g, 12), deep: 1 }, wabi: { l: [.88, .935], d: [.19, .245], pc: .014, cc: .012, round: () => 8, gap: g => Math.max(g, 16) }
+  };
   // 재질마다 [바탕 밝기, 카드 밝기]
-  const tone = (t, dark) => (dark
+  const tone = (t, dark) => MORE[t] ? MORE[t][dark ? 'd' : 'l'] : (dark
       ? { clay: [.2, .27], neu: [.255, .255], glass: [.18, .25], postit: [.2, .33], retro: [.22, .3] }[t] || [.17, .225]
       : { clay: [.9, .985], neu: [.925, .925], flat: [.968, 1], glass: [.9, .98], postit: [.93, .95], crayon: [.975, .995], scrap: [.89, .99], comic: [.96, 1], retro: [.8, .93], pixel: [.91, .985], polaroid: [.9, .995], ticket: [.88, .99], felt: [.9, .945], news: [.9, .975], bubble: [.93, 1], blueprint: [.92, .955], lace: [.9, .985], aero: [.86, .995], brutal: [.95, .97], candy: [.94, .995] }[t]);
   const pageL = (t, dark) => (tone(t, dark) || [dark ? .17 : .968])[0];
@@ -52,21 +63,25 @@
   function build(s, dark) {
     const { c, h } = toLch(s.tint);
     const C = m => Math.min(c, m), d = s.depth / 100, t = s.theme;
-    const L = tone(t, dark);
+    const L = tone(t, dark), M = MORE[t] || {};
     if (!L || t === 'off') return null;
-    const page = lch(L[0], C(dark ? .022 : t === 'clay' ? .04 : t === 'flat' ? .008 : .018), h);
-    const card = lch(L[1], C(dark ? .02 : t === 'neu' ? .018 : t === 'felt' ? .05 : t === 'blueprint' ? .03 : .006), h);
-    const well = t === 'neu' ? card : lch(dark ? L[1] - .05 : t === 'clay' ? .945 : .93, C(.022), h);
-    const ink = dark ? lch(.82, C(.1), h) : lch(t === 'retro' ? .39 : .44, C(.13), h);
+    const page = lch(L[0], C(M.pc != null ? (dark ? Math.min(M.pc * 1.4, .022) : M.pc) : dark ? .022 : t === 'clay' ? .04 : t === 'flat' ? .008 : .018), h);
+    const card = lch(L[1], C(M.cc != null ? M.cc : dark ? .02 : t === 'neu' ? .018 : t === 'felt' ? .05 : t === 'blueprint' ? .03 : .006), h);
+    const well = t === 'neu' ? card : lch(dark ? (M.l && L[1] <= .19 ? L[1] + .05 : L[1] - .05) : t === 'clay' ? .945 : t === 'wabi' ? .895 : t === 'material' ? .915 : t === 'skeuo' ? .925 : .93, C(M.cc === 0 ? 0 : .022), h);
+    const ink = M.mono ? (dark ? '#f1f2f3' : '#14181d') : M.neon ? lch(.84, Math.min(.15, c * 1.7), h) : dark ? lch(.82, C(.1), h) : lch(t === 'retro' || t === 'wabi' ? .39 : M.hot ? .5 : M.deep ? .34 : .44, M.hot ? Math.min(.2, c * 2) : C(.13), h);
     const v = {
       page, card, well, ink,
       onink: dark ? lch(.2, C(.03), h) : '#ffffff',
       ...(() => { const deg = (h * 180 / Math.PI + 360) % 360, sun = c > .05 && deg > 66 && deg < 118; return sun ? { fill: lch(.84, Math.min(.15, c * 1.3), h), onfill: lch(.27, .05, h) } : { fill: ink, onfill: dark ? lch(.2, C(.03), h) : '#ffffff' }; })(),
       text: dark ? '#eceef0' : '#14181d',
-      muted: dark ? lch(t === 'postit' ? .84 : .77, C(.02), h) : lch(t === 'retro' ? .38 : .45, C(.025), h),
+      muted: dark ? lch(t === 'postit' ? .84 : .77, C(.02), h) : lch(t === 'retro' || t === 'wabi' ? .38 : M.pale || t === 'skeuo' || t === 'glass' ? .41 : t === 'deco' || t === 'paper' ? .43 : .45, C(M.cc === 0 ? 0 : .025), h),
       line: dark ? lch(L[1] + .09, C(.02), h) : lch(.87, C(.025), h),
-      round: s.round + 'px', gap: s.gap + 'px'
+      round: (M.round ? M.round(s.round) : s.round) + 'px', gap: (M.gap ? M.gap(s.gap) : s.gap) + 'px'
     };
+    // 곁들이는 색: p 는 바탕에 번지는 옅은 색, q 는 조금 더 진한 것, v 는 무늬와 그림자에 쓰는 또렷한 색. 회색을 골라도 셋은 색이 난다.
+    const lively = Math.max(c, .055);
+    [0, 1.15, -1.2].forEach((q, i) => { v['p' + (i + 1)] = lch(dark ? .34 : .885, Math.min(dark ? .075 : .07, lively), h + q); v['q' + (i + 1)] = lch(dark ? .36 : .845, Math.min(dark ? .09 : .1, lively * 1.25), h + q); });
+    [0, 2.1, -2.0].forEach((q, i) => { v['v' + (i + 1)] = lch(dark ? .72 : .78, Math.min(.14, lively * 1.5), h + q); });
     const deep = lch(dark ? .08 : .5, C(.08), h), glow = dark ? lch(.45, C(.03), h) : '#ffffff';
     if (t === 'clay') {
       v.raise = `0 ${4 + 8 * d}px ${10 + 18 * d}px -4px ${alpha(deep, (dark ? .75 : .34) * d)}, inset 0 ${-2 - 6 * d}px ${4 + 8 * d}px ${alpha(deep, (dark ? .5 : .17) * d)}, inset 0 ${1 + 4 * d}px ${2 + 5 * d}px ${alpha(glow, dark ? .28 * d : .95)}`;
@@ -97,6 +112,8 @@
     if (t === 'brutal') { const n = 3 + 6 * d; v.raise = `${n}px ${n}px 0 ${v.text}`; v.pill = `${n * .6}px ${n * .6}px 0 ${v.text}`; v.sink = `inset 0 0 0 2px ${v.text}`; v.edge = `3px solid ${v.text}`; }
     if (t === 'news') { v.sink = `inset 0 0 0 1px ${v.line}`; v.edge = `1px solid ${v.text}`; }
     if (t === 'blueprint') { v.sink = `inset 0 0 0 1px ${v.ink}`; v.edge = `1.5px solid ${v.ink}`; }
+    if (t === 'material') { v.pill = `0 1px 2px ${alpha('#000000', .28)}`; } if (t === 'skeuo') { v.sink = `inset 0 2px 4px ${alpha('#000000', .24)}`; v.pill = `0 1px 2px ${alpha('#000000', .4)}`; }
+    if (['raw', 'swiss', 'cyber', 'memphis'].includes(t)) v.sink = `inset 0 0 0 ${t === 'memphis' ? 2 : 1}px ${t === 'cyber' ? alpha(ink, .4) : v.text}`;
     if (t === 'candy') { v.raise = sh(3 + 4 * d, .25); v.pill = sh(3, .35); v.sink = `inset 0 0 0 2px ${v.line}`; }
     v.soft = dark ? lch(.42, C(.09), h) : lch(.84, C(.09), h);
     // 레이스 테두리: 부채꼴을 이어 붙인 9등분 그림
@@ -110,14 +127,14 @@
     [h, 1.65, 6.1, 2.8, 4.2].forEach((q, i) => { v['note' + i] = dark ? lch(.33, .05, q) : lch(.94, i ? [0, .075, .045, .05, .045][i] : Math.min(.06, C(.06) + .01), q); });
     // 크레용 테두리: 9등분해서 쓰는 그림
     v.crayon = t !== 'crayon' ? 'none' : 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="f" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="a"/><feDisplacementMap in="SourceGraphic" in2="a" scale="9" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.6"/><feComposite in="b" operator="in"/></filter><g fill="none" stroke="${v.ink}" filter="url(#f)"><rect x="13" y="13" width="214" height="214" rx="24" stroke-width="7"/><rect x="16" y="11" width="209" height="217" rx="27" stroke-width="2.5" opacity=".7"/></g></svg>`) + '")';
-    v.float = t === 'flat' ? `0 0 0 1px ${v.line}, 0 6px 18px -8px ${alpha(deep, dark ? .8 : .28)}` : `0 0 0 1px ${v.line}, 0 10px 30px -6px ${alpha(deep, dark ? .8 : .38)}`;
+    v.float = t === 'raw' || t === 'swiss' || t === 'editorial' ? `0 0 0 1px ${v.text}` : t === 'flat' || t === 'minimal' ? `0 0 0 1px ${v.line}, 0 6px 18px -8px ${alpha(deep, dark ? .8 : .28)}` : `0 0 0 1px ${v.line}, 0 10px 30px -6px ${alpha(deep, dark ? .8 : .38)}`;
     return v;
   }
-  const KEYS = ['page', 'card', 'well', 'ink', 'onink', 'fill', 'onfill', 'text', 'muted', 'line', 'round', 'gap', 'raise', 'pill', 'sink', 'float', 'edge', 'soft', 'lace', 'crayon', 'note0', 'note1', 'note2', 'note3', 'note4'];
+  const KEYS = ['page', 'card', 'well', 'ink', 'onink', 'fill', 'onfill', 'text', 'muted', 'line', 'round', 'gap', 'raise', 'pill', 'sink', 'float', 'edge', 'soft', 'lace', 'crayon', 'note0', 'note1', 'note2', 'note3', 'note4', 'p1', 'p2', 'p3', 'q1', 'q2', 'q3', 'v1', 'v2', 'v3'];
   function apply(el, s, dark) {
     const v = build(s, dark);
     for (const k of KEYS)
       v ? el.style.setProperty('--ck-' + k, v[k]) : el.style.removeProperty('--ck-' + k);
   }
-  globalThis.Chokgam = { DEFAULTS, build, apply, pageL, contrast, lch, toLch };
+  globalThis.Chokgam = { DEFAULTS, build, apply, pageL, contrast, lch, toLch, MORE };
 })();

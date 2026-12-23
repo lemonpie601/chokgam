@@ -5,7 +5,7 @@
   const setAttr = (e, k, v) => { if (v == null) { if (e.hasAttribute(k)) e.removeAttribute(k); } else if (e.getAttribute(k) !== v) e.setAttribute(k, v); };
 
   CK.photoStyles = [['auto', '재질에 맞춤'], ['none', '그대로'], ['line', '얇은 선'], ['bold', '굵은 테두리'], ['soft', '둥글게'], ['print', '인화지'], ['tape', '마스킹 테이프'], ['stamp', '우표'], ['film', '필름'], ['mat', '액자'], ['corner', '사진 모서리']];
-  const BY = { flat: 'line', clay: 'line', candy: 'soft', neu: 'line', bubble: 'soft', postit: 'tape', scrap: 'tape', comic: 'bold', brutal: 'bold', pixel: 'bold', retro: 'bold', polaroid: 'print', ticket: 'stamp', lace: 'mat', felt: 'mat', crayon: 'corner', blueprint: 'corner' };
+  const BY = { flat: 'line', clay: 'line', candy: 'soft', neu: 'line', bubble: 'soft', postit: 'tape', scrap: 'tape', comic: 'bold', brutal: 'bold', pixel: 'bold', retro: 'bold', polaroid: 'print', ticket: 'stamp', lace: 'mat', felt: 'mat', crayon: 'corner', blueprint: 'corner', liquid: 'soft', bento: 'soft', blob: 'soft', mesh: 'soft', memphis: 'bold', raw: 'line', paper: 'print', deco: 'line' };
   CK.loadAnims = [['walk', '발자국'], ['hop', '통통'], ['spin', '빙글'], ['beat', '두근'], ['swing', '흔들흔들'], ['x', '원래 X 모양']];
   CK.loadShape = () => { const S = CK.S; for (const v of [S.loader, S.barIcon, S.logo]) if (CK.shapes[v]) return v; return 'paw'; };
 
@@ -42,18 +42,22 @@
   });
 
   /* X 에서 고른 강조색은 클래스마다 박혀 있다. 그 규칙을 찾아 지금 색으로 다시 칠한다. */
-  const acc = document.createElement('style'); let seen = '', at = 0;
+  const acc = document.createElement('style'); acc.id = 'ck-accent'; let seen = '', at = 0;
+  // 밝은 X 를 어둡게 칠할 때 바꿀 색: 글자, 흐린 글자, 선, 흰 바탕, 옅은 회색
+  const FLIP = { '15, 20, 25': ['var(--ck-text)', 'var(--ck-fill)'], '83, 100, 113': ['var(--ck-muted)', 'var(--ck-well)'], '239, 243, 244': ['var(--ck-line)', 'var(--ck-well)'], '207, 217, 222': ['var(--ck-line)', 'var(--ck-well)'], '247, 249, 249': ['var(--ck-line)', 'var(--ck-well)'], '255, 255, 255': ['var(--ck-text)', 'var(--ck-card)'] };
   CK.accentSweep = accent => {
-    if (!accent || performance.now() - at < 2500) return; at = performance.now();
-    const sheets = [...document.styleSheets].filter(s => !s.href && s.ownerNode?.id !== 'ck-boot'); let n = 0; const lists = [];
+    const flip = CK.dark && !CK.xdark; if (!accent && !flip && !acc.textContent || performance.now() - at < (seen.startsWith(accent + flip) ? 2500 : 0)) return; at = performance.now();
+    const sheets = [...document.styleSheets].filter(s => !s.href && !/^ck-/.test(s.ownerNode?.id || '')); let n = 0; const lists = [];
     for (const s of sheets) { try { const r = s.cssRules; n += r.length; if (r.length > 200) lists.push(r); } catch {} }
-    const k = accent + n; if (k === seen) return; seen = k;
+    const k = accent + flip + n; if (k === seen) return; seen = k;
     const solid = `rgb(${accent})`, thin = `rgba(${accent}, `, out = [];
     const walk = rules => { for (const r of rules) {
       if (r.cssRules && !r.selectorText) { walk(r.cssRules); continue; }
       if (!r.style || r.style.length > 4 || !/^\.r-[\w-]+$/.test(r.selectorText)) continue;
-      for (const p of r.style) { const v = r.style.getPropertyValue(p); if (v !== solid && !v.startsWith(thin)) continue;
-        out.push(`html[data-ck-theme] ${r.selectorText}:not([data-testid="icon-verified"]){${p}:${v !== solid ? 'color-mix(in srgb,var(--ck-ink) 12%,transparent)' : p === 'background-color' ? 'var(--ck-mark)' : 'var(--ck-ink)'}!important}`); }
+      for (const p of r.style) { const v = r.style.getPropertyValue(p), bg = p === 'background-color'; let c = '';
+        if (accent && v === solid) c = bg ? 'var(--ck-mark)' : 'var(--ck-ink)'; else if (accent && v.startsWith(thin)) c = 'color-mix(in srgb,var(--ck-ink) 12%,transparent)';
+        else if (flip) { const m = /^rgba?\((\d+, \d+, \d+)(?:, ([\d.]+))?\)$/.exec(v), f = m && FLIP[m[1]]; if (f && !(m[1] === '255, 255, 255' && !bg)) c = m[2] ? `color-mix(in srgb,${f[bg && m[1] !== '15, 20, 25' ? 1 : 0]} ${Math.round(m[2] * 100)}%,transparent)` : f[bg ? 1 : 0]; }
+        if (c) out.push(`html[data-ck-theme] ${r.selectorText}:not([data-testid="icon-verified"]){${p}:${c}!important}`); }
     } };
     lists.forEach(walk); const css = out.join(''); if (!acc.isConnected) document.head.append(acc); if (acc.textContent !== css) acc.textContent = css;
   };

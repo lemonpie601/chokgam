@@ -115,9 +115,9 @@ html[data-ck-theme="polaroid"] [data-ck-card="card"]:hover { rotate: 0deg; }
 html[data-ck-theme="polaroid"] [data-testid="tweetPhoto"] { outline: 6px solid #fff; outline-offset: -6px; }
 
 /* 티켓: 양옆이 파인 종이와 절취선 */
-html[data-ck-theme="ticket"] [data-ck-card]:not([data-ck-card~="next"]) { -webkit-mask: radial-gradient(9px at 0 calc(100% - 40px), #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(9px at 100% calc(100% - 40px), #0000 97%, #000) 100% 0 / 51% 100% no-repeat; clip-path: none; }
-html[data-ck-theme="ticket"] [data-ck-card]:not([data-ck-card~="next"])::before { content: ""; position: absolute; left: 16px; right: 16px; bottom: 40px; border-top: 2px dashed var(--ck-soft); pointer-events: none; }
-html[data-ck-theme="ticket"] [data-ck-card]:not([data-ck-card~="next"]) article { padding-bottom: 14px; }
+html[data-ck-theme="ticket"] [data-ck-card]:not([data-ck-card~="next"]) { -webkit-mask: radial-gradient(8px at 0 calc(100% - 13px), #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(8px at 100% calc(100% - 13px), #0000 97%, #000) 100% 0 / 51% 100% no-repeat; clip-path: none; }
+html[data-ck-theme="ticket"] [data-ck-card]:not([data-ck-card~="next"])::before { content: ""; position: absolute; left: 16px; right: 16px; bottom: 12px; border-top: 2px dashed var(--ck-soft); pointer-events: none; }
+html[data-ck-theme="ticket"] [data-ck-card]:not([data-ck-card~="next"]) article { padding-bottom: 12px; }
 
 /* 펠트: 안쪽 바느질 */
 html[data-ck-theme="felt"] :is([data-ck-card], [data-ck-compose], [data-ck-side]) { outline: 2px dashed var(--ck-soft); outline-offset: -8px; }
@@ -408,3 +408,7 @@ html[data-ck-focus] header[role="banner"]:is(:hover, :focus-within) { opacity: 1
 @media (prefers-reduced-motion: reduce) { html[data-ck-theme] :is([data-ck-card], header[role="banner"]) { transition: none !important; } }
 
 html[data-ck-nocard] :is([data-testid="HoverCard"], [data-testid="hoverCardParent"]) { visibility: hidden !important; }
+
+/* 빗나가게 눌러도 눌릴 단추를 미리 알려 준다 */
+[data-ck-aim] svg { color: var(--ck-ink, currentColor) !important; }
+[data-ck-aim] :is(div, span) { color: var(--ck-ink, currentColor); }

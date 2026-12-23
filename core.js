@@ -8,7 +8,8 @@
   /* 설정 */
   const subs = new Set();
   CK.on = fn => { subs.add(fn); return () => subs.delete(fn); };
-  CK.emit = () => { paintHost(); subs.forEach(f => f(CK.S)); };
+  // xdark 는 X 의 화면, dark 는 실제로 칠하는 화면. 사이버펑크는 X 가 밝아도 어둡게 칠한다.
+  CK.emit = () => { CK.dark = !!(CK.xdark || CK.styles?.[CK.S.theme]?.dark); paintHost(); subs.forEach(f => f(CK.S)); };
   let saveT;
   CK.set = (k, v) => {
     Object.assign(CK.S, typeof k === 'object' ? k : { [k]: v });
@@ -16,7 +17,7 @@
     clearTimeout(saveT);
     saveT = setTimeout(() => alive() && chrome.storage.sync.set(CK.S), 200);
   };
-  CK.setDark = d => { if (d !== CK.dark) { CK.dark = d; CK.emit(); } };
+  CK.setDark = d => { if (d !== CK.xdark) { CK.xdark = d; CK.emit(); } };
 
   /* 로컬 저장소 */
   CK.local = {
