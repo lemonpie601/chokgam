@@ -93,7 +93,7 @@
         const p = x.getImageData(0, 0, c.width, c.height).data; map = { w: c.width, h: c.height, on: (i, j) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const u = i + a, v = j + b; if (u >= 0 && v >= 0 && u < c.width && v < c.height && p[(v * c.width + u) * 4 + 3] > 24) return true; } return false; } };
       };
       const near = e => {
-        if (!map || ctx.el.classList.contains('drag')) return;
+        if (ctx.el.classList.contains('drag') || !map && !d.lock) return;
         const r = ctx.el.getBoundingClientRect(), into = e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6;
         if (d.lock) return void ctx.el.classList.toggle('near', into);
         if (!into) return void (ctx.el.classList.contains('thru') && !e.composedPath().includes(ctx.el) && ctx.el.classList.remove('thru'));
@@ -784,9 +784,9 @@
   .st-range{display:flex;align-items:center;gap:8px;font-size:12px}.st-range span{width:40px;flex:none}
   .st-range input{flex:1;min-width:0;accent-color:var(--ck-ink);margin:0}
   .st-row{display:flex;gap:4px;justify-content:space-between}.st-row .btn{padding:5px 8px;font-size:12px;white-space:nowrap}
-  .st-unlock{display:none;position:absolute;right:0;top:0;width:24px;height:24px;place-items:center;border:0;border-radius:50%;background:var(--ck-card);color:var(--ck-ink);box-shadow:var(--ck-float);pointer-events:none;opacity:0;transition:opacity .15s}
+  .st-unlock{display:none;position:absolute;right:0;top:0;width:32px;height:32px;place-items:center;border:0;border-radius:50%;background:none;color:var(--ck-text);filter:drop-shadow(0 0 1px var(--ck-card)) drop-shadow(0 0 1px var(--ck-card));pointer-events:none;opacity:0;transition:opacity .15s}
   .w.w-sticker.locked,.w.w-sticker.thru:not(:focus-within){pointer-events:none}.w-sticker.thru .st-tools{pointer-events:auto}
-  .w-sticker .st-img{transition:opacity .18s}.w-sticker.locked.near .st-img{opacity:.22!important}.w-sticker.locked:is(.near,:focus-within) .st-unlock{opacity:1;pointer-events:auto}
+  .w-sticker.locked.near .st-unlock{opacity:.4;pointer-events:auto}.w-sticker.locked .st-unlock:is(:hover,:focus-visible){opacity:1}@media (hover:none){.w-sticker.locked .st-unlock{opacity:.4;pointer-events:auto}}
   .w-sticker.locked .st-unlock{display:grid}
   .w-sticker.locked>:is(.w-bar,.w-grip),.w-sticker.locked .st-tools{display:none}
 

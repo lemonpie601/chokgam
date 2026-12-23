@@ -155,7 +155,7 @@
     }
   });
   CK.css(`
-  .fo-bar{position:sticky;top:0;z-index:2;display:grid;gap:8px;margin:0 -4px 4px;padding:2px 4px 8px;background:var(--ck-card)}
+  .fo-bar{position:sticky;top:0;z-index:2;display:grid;gap:8px;margin:0 -4px 4px;padding:4px 4px 8px;background:var(--ck-card)}.fo-bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:40px;background:inherit}.w-folder .w-body{padding-top:0}
   .fo-r{display:flex;align-items:center;gap:8px;min-width:0}.seg.fo-a{margin:0;flex:none;width:132px;padding:3px}.fo-a button{font-size:13px;padding:6px 4px}.fo-q{flex:1;min-width:0;padding:7px 10px;font-size:13px}
   .fo-top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fo-top :is(span,em){color:var(--ck-muted);font-size:13px;font-style:normal;white-space:nowrap}.fo-top em{margin-left:auto}.fo-top .txt{flex:none}.fo-s{width:auto;flex:none;padding:4px 6px;font-size:13px}
   .fo-h{margin:12px 0 6px;font-size:13px;font-weight:700}.fo-l>.fo-h:first-child{margin-top:2px}.fo-ch{display:block;margin:14px auto 4px}.fo-end{height:1px}
