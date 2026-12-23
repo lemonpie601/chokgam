@@ -25,15 +25,17 @@
       return /!important$/i.test(v) ? v : v + ' !important';
     }).filter(Boolean).join(';');
   }
-  function selector(sel, map, head) {
+  function selector(sel, map, head, both) {
     if (/[[\]#\\]|(^|[^-\w.])(html|body)\b|:host|:root/i.test(sel)) return null;
     let hit = null, bad = false;
     const s = sel.replace(/\.([a-z][\w-]*)/gi, (m, n) => { if (!hit && map[n]) { hit = n; return map[n]; } bad = true; return m; });
     if (!hit || bad || !new RegExp('^\\.' + hit).test(sel)) return null;
+    // 글쓰기 칸은 따로 정하지 않았으면 글과 같은 옷을 입는다
+    if (both && hit === 'post' && !/[\s>+~]/.test(sel.trim())) return `${head} ${s.replace(PAGE.post, `:is(${PAGE.post}, ${PAGE.composer})`)}`;
     return hit === 'page' ? head + s.slice(4) : `${head} ${s}`;
   }
   CK.compileCss = (css, pics = {}) => {
-    const note = { cut: 0, ok: 0, slots: new Set() }, page = [], shadow = [];
+    const note = { cut: 0, ok: 0, slots: new Set() }, page = [], shadow = [], both = !/\.composer\b/.test(String(css).replace(/\/\*[^]*?\*\//g, ''));
     let sheet; try { sheet = new CSSStyleSheet(); sheet.replaceSync(String(css).slice(0, 60000)); } catch { return { page: '', shadow: '', cut: 1, ok: 0, slots: [] }; }
     const walk = (rules, P, S) => {
       for (const r of rules) {
@@ -44,7 +46,7 @@
             if (v) { P.push(`${HEAD}{${v}}`); S.push(`${HOST}{${v}}`); note.ok++; } else note.cut++; continue;
           }
           let used = false;
-          for (const [map, out, head] of [[PAGE, P, HEAD], [SHADOW, S, HOST]]) { const list = splitTop(r.selectorText, ',').map(s => selector(s, map, head)).filter(Boolean); if (list.length && body) { out.push(`${list.join(',')}{${body}}`); used = true; } }
+          for (const [map, out, head] of [[PAGE, P, HEAD], [SHADOW, S, HOST]]) { const list = splitTop(r.selectorText, ',').map(s => selector(s, map, head, both && map === PAGE)).filter(Boolean); if (list.length && body) { out.push(`${list.join(',')}{${body}}`); used = true; } }
           used ? note.ok++ : note.cut++;
         } else if (r.type === CSSRule.KEYFRAMES_RULE && /^[\w-]+$/.test(r.name)) {
           const k = [...r.cssRules].map(f => `${f.keyText}{${decls(f.style.cssText, pics, note).replace(/ !important/g, '')}}`).join(''); P.push(`@keyframes ${r.name}{${k}}`); S.push(`@keyframes ${r.name}{${k}}`); note.ok++;
@@ -53,6 +55,8 @@
       }
     };
     walk(sheet.cssRules, page, shadow);
+    // 이어진 글은 한 장으로 보이게 사이의 선과 그림자를 걷고, 두꺼운 그림자가 다음 글에 닿지 않게 틈을 준다
+    if (page.length) page.push(`${HEAD} [data-ck-card~="next"]{border-bottom-width:0 !important;border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important;box-shadow:none !important}${HEAD} [data-ck-card~="prev"]{border-top-left-radius:0 !important;border-top-right-radius:0 !important}${HEAD} [data-ck-wrap]:not([data-ck-wrap~="next"]):not([data-ck-shut]){padding-bottom:calc(var(--ck-gap) + 8px) !important}${HEAD} [data-ck-compose]{margin-bottom:calc(var(--ck-gap) + 8px) !important}`);
     return { page: page.join('\n'), shadow: shadow.join('\n'), cut: note.cut, ok: note.ok, slots: [...note.slots] };
   };
 
@@ -68,7 +72,7 @@
       const a = arts[k]; if (!a?.img) continue;
       pics['art-' + k] = await CK.images.url(a.img); const dim = a.dim ?? 60;
       css += `.${k}{background-image:linear-gradient(color-mix(in srgb,var(--ck-card) ${dim}%,transparent) 0 100%),url("my:art-${k}");background-size:cover;background-position:center}`;
-      if (k === 'popup') css += '.composer{background-image:none}';
+      
     }
     if (d) for (const [n, id] of Object.entries(d.imgs || {})) pics[n] = await CK.images.url(id);
     if (my !== turn) return;
@@ -132,7 +136,7 @@ ${Object.entries(VARS).map(([k, v]) => `  --${k} : ${v}`).join('\n')}
 .post : 글 카드 / .post-name : 이름 줄 / .post-text : 본문 / .post-photo : 사진
 .post-photo-frame : 사진 테두리 / .quote : 인용한 글 / .poll : 투표 상자 / .poll-option : 투표 고르는 칸
 .loader : 불러오는 그림
-.composer : 맨 위 글쓰기 칸 / .popup : 글쓰기 창, 알림 창 / .context-menu : 점 세 개 메뉴
+.composer : 맨 위 글쓰기 칸(안 쓰면 .post와 같은 모양) / .popup : 글쓰기 창, 알림 창 / .context-menu : 점 세 개 메뉴
 .menu : 왼쪽 메뉴 전체 / .menu-item : 메뉴 한 칸 / .menu-item-on : 지금 보고 있는 메뉴
 .window : 위젯 창 / .window-title : 창 제목 줄(높이 36px, 오른쪽에 작은 단추 3개) / .window-body : 창 안쪽
 .button : 게시, 팔로우 단추 / .search : 검색칸 / .toast : 알림
