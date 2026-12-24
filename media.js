@@ -26,13 +26,14 @@
   const waitEl = el('style'); CK.root.append(waitEl);
   CK.wait = text => el('div', { class: 'ck-wait', role: 'status' }, el('i', {}), text && el('span', {}, text));
   // 첫 화면(커다란 X 로고)도 지난번 색과 내 모양으로
-  const SPLASH = ':is(#placeholder,#ScriptLoadFailure)';
+  const SPLASH = '#placeholder', ALSO = '#ScriptLoadFailure'; // 묶지 않고 하나씩 적어야 브라우저가 빨리 건너뛴다
   let bootT;
   const boot = () => { clearTimeout(bootT); bootT = setTimeout(() => {
     if (CK.paused) return; if (CK.S.theme === 'off') return globalThis.ckBoot?.('');
     const c = getComputedStyle(html), page = c.getPropertyValue('--ck-page').trim(), ink = c.getPropertyValue('--ck-ink').trim(); if (!page || /[<>{}]/.test(page + ink)) return;
     const own = CK.S.loadAnim !== 'x';
-    globalThis.ckBoot?.(`html{background-color:${page};--ck-ink:${ink}}html body{background-color:transparent}${SPLASH}{background-color:${page}!important}${own ? `${FRAMES}${SPLASH} svg>*{display:none!important}${loadCss(SPLASH + ' svg')}` : `${SPLASH} svg{color:${ink}!important;fill:${ink}!important}`}`);
+    const each = f => f(SPLASH) + f(ALSO);
+    globalThis.ckBoot?.(`html{background-color:${page};--ck-ink:${ink}}html body{background-color:transparent}${own ? FRAMES : ''}${each(SPLASH => `${SPLASH}{background-color:${page}!important}${own ? `${SPLASH} svg>*{display:none!important}${loadCss(SPLASH + ' svg')}` : `${SPLASH} svg{color:${ink}!important;fill:${ink}!important}`}`)}`);
   }, 600); };
   let was = '';
   CK.on(() => {

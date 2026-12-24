@@ -80,12 +80,12 @@
 
   // 위젯은 쓸모로 묶고, 무엇을 하는지 한 줄로 적는다
   const WID = {
-    '글 올릴 때': { folder: 'PC 폴더의 그림을 보면서 바로 글에 넣어요', kaomoji: '눌러서 카오모지를 넣어요', palette: '그림에서 색을 뽑아요', notion: '노션에 모아 둔 그림을 꺼내요' },
-    '타임라인 볼 때': { refresh: '새 글이 몇 개인지 보고 한 번에 불러와요', mentions: '나를 부른 글만 모아 봐요', friends: '자주 보는 사람을 한 번에 열어요', page: '다른 X 화면을 작은 창으로 띄워요', windows: '계정, 채팅 창을 나란히 열어요' },
-    '할 일과 시간': { memo: '짧게 적어 두는 종이', todo: '끝내면 줄을 긋는 목록', clock: '시계와 날짜', dday: '며칠 남았는지 세요', timer: '정한 시간만 보고 멈춰요' },
-    '꾸미고 놀기': { sticker: '그림을 화면에 붙여요', frame: '그림을 돌려 가며 걸어 둬요', pet: '내 캐릭터가 돌아다녀요', roulette: '적어 둔 것 중 하나를 뽑아요' }
+    '글 올릴 때': { folder: 'PC 폴더의 그림을 보면서 바로 글에 넣어요', says: '해시태그나 인사말을 눌러서 바로 넣어요', prompts: '프롬프트를 이름 붙여 꽂아 두고 복사해요', kaomoji: '눌러서 카오모지를 넣어요', palette: '그림에서 색을 뽑아요', notion: '노션에 모아 둔 그림을 꺼내요' },
+    '타임라인 볼 때': { refresh: '새 글이 몇 개인지 보고 한 번에 불러와요', finds: '자주 찾는 말의 최신 글을 한 번에 열어요', mentions: '나를 부른 글만 모아 봐요', friends: '자주 보는 사람을 한 번에 열어요', windows: '계정, 채팅 창을 나란히 열어요', page: '다른 X 화면을 작은 창으로 띄워요', spent: '오늘 X에 얼마나 있었는지 보여 줘요' },
+    '할 일과 시간': { memo: '짧게 적어 두는 종이', todo: '끝내면 줄을 긋는 목록', habits: '매일 할 일을 한 날에 칠해요', calendar: '날짜마다 한 줄씩 적어요', stopwatch: '그림 그린 시간을 재요', timer: '정한 시간만 보고 멈춰요', clock: '시계와 날짜', dday: '며칠 남았는지 세요' },
+    '꾸미고 놀기': { oc: '그림과 소개를 담은 캐릭터 카드', pot: '하루 한 번 물을 주면 꽃이 펴요', sticker: '그림을 화면에 붙여요', frame: '그림을 돌려 가며 걸어 둬요', pet: '내 캐릭터가 돌아다녀요', roulette: '적어 둔 것 중 하나를 뽑아요' }
   };
-  const many = ['memo', 'sticker', 'frame', 'dday', 'page', 'pet', 'clock'];
+  const many = ['oc', 'stopwatch', 'memo', 'sticker', 'frame', 'dday', 'page', 'pet', 'clock'];
   const widRow = (id, desc) => {
     const d = CK.types[id]; if (!d) return null;
     const on = CK.widgets().filter(w => w.type === id);

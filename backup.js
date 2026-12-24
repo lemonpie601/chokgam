@@ -56,7 +56,7 @@
   CK.exportFile = async full => {
     const all = await CK.images.list(), look = CK.lookOf();
     const out = { app: 'chokgam', v: 1, kind: full ? 'all' : 'look', at: new Date().toISOString(), settings: full ? { ...CK.S } : look };
-    if (full) { out.widgets = CK.widgets(); out.board = await CK.local.get('board', null); out.concepts = await CK.local.get('mine', []); out.kaomoji = await CK.local.get('kaomoji', null); out.fonts = await CK.fonts.dump(); out.cssdocs = CK.design.docs(); out.arts = CK.design.arts(); }
+    if (full) { out.widgets = CK.widgets(); out.board = await CK.local.get('board', null); out.concepts = await CK.local.get('mine', []); out.kaomoji = await CK.local.get('kaomoji', null); out.shelf = await CK.local.get('shelf', null); out.fonts = await CK.fonts.dump(); out.cssdocs = CK.design.docs(); out.arts = CK.design.arts(); }
     else if (look.css) out.cssdocs = CK.design.docs().filter(d => d.id === look.css);
     const list = full ? all : used([look, out.cssdocs || []], all);
     out.images = await Promise.all(list.map(async i => ({ ...i, data: await CK.images.data(i.id) })));
@@ -96,6 +96,7 @@
       const b = j.board && small(j.board); await CK.local.set('board', { back: b?.back || [], front: b?.front || [], by: 'import' });
       await CK.local.set('mine', cleanMine(j.concepts));
       if (j.kaomoji && typeof j.kaomoji === 'object') await CK.local.set('kaomoji', small(j.kaomoji));
+      if (j.shelf && typeof j.shelf === 'object') await CK.local.set('shelf', small(j.shelf));
       await CK.fonts.restore(j.fonts);
     }
     await CK.design.restore(j.cssdocs, j.kind === 'all' ? j.arts : null);

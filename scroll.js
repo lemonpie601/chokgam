@@ -28,20 +28,27 @@
       e.preventDefault(); Math.abs(k) > 1e8 ? scrollTo({ top: k > 0 ? max() : 0 }) : scrollBy({ top: k });
     });
   }
+  // 되는 브라우저에서는 손잡이를 스크롤에 직접 묶는다. 스크롤할 때마다 자리를 계산하지 않아 훨씬 가볍다.
+  const tied = CSS.supports('animation-timeline: scroll()'), walks = () => CK.S.bar === 'icon' && CK.S.barTrail && !still.matches;
   const to = (y, r, h) => scrollTo({ top: Math.max(0, Math.min(1, (y - r.top - drag) / (r.height - h))) * max(), behavior: 'instant' });
   function place() {
     raf = 0; if (!box || !box.isConnected) return;
-    const m = max(); box.hidden = m < 40; if (m < 40) return;
+    const m = max(); if (box.hidden !== m < 40) box.hidden = m < 40; if (m < 40) return;
+    box.classList.toggle('tied', tied); if (tied) { const h = thumb.offsetHeight + 'px'; if (box.style.getPropertyValue('--th') !== h) box.style.setProperty('--th', h); if (!walks()) { thumb.style.transform = ''; return stir(); } }
     const H = box.clientHeight - thumb.offsetHeight, k = Math.min(1, scrollY / m), y = H * k;
-    thumb.style.transform = `translateY(${y.toFixed(1)}px)`; 
+    if (!tied) thumb.style.transform = `translateY(${y.toFixed(1)}px)`;
     // 발자국은 두 겹을 반대로 밀어서 보이는 길이만 바꾼다. 높이를 바꾸면 매번 배치를 다시 해서 버벅인다.
     win.style.transform = `translateY(${(y - H - 40).toFixed(1)}px)`; trail.style.transform = `translateY(${(H + 40 - y).toFixed(1)}px)`;
-    if (CK.S.bar === 'icon' && CK.S.barTrail && !still.matches) face.style.rotate = (Math.sin(scrollY / 46) * 13).toFixed(1) + 'deg'; // 걷는 것처럼 뒤뚱
+    if (walks()) face.style.rotate = (Math.sin(scrollY / 46) * 13).toFixed(1) + 'deg'; // 걷는 것처럼 뒤뚱
+    stir();
+  }
+  // 스크롤하는 동안만 또렷하게
+  function stir() {
     if (!awake) { awake = true; box.classList.add('wake'); }
     clearTimeout(idle); idle = setTimeout(() => { awake = false; box.classList.remove('wake'); face.style.rotate = ''; thumb.setAttribute('aria-valuenow', String(Math.round(Math.min(1, scrollY / (max() || 1)) * 100))); }, 700);
   }
   const ask = () => { if (!raf && box) raf = requestAnimationFrame(place); };
-  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', () => { paint(); ask(); });
+  addEventListener('scroll', () => { if (!box || box.hidden) return; tied && !walks() ? stir() : ask(); }, { passive: true }); addEventListener('resize', () => { paint(); ask(); });
 
   async function paint() {
     const on = active(), kind = CK.S.bar, id = iconId();
@@ -82,6 +89,7 @@
   .sb-win{position:absolute;left:11px;top:0;width:13px;height:100%;overflow:hidden;pointer-events:none;will-change:transform}
   .sb-trail{position:absolute;left:0;top:4px;width:13px;height:100%;will-change:transform;background:var(--ck-ink);opacity:.4;-webkit-mask:var(--m) 0 0/13px 24px repeat-y;pointer-events:none}
   .sb-thumb{position:absolute;left:1px;top:0;width:32px;height:38px;display:grid;place-items:center;cursor:grab;color:var(--ck-onfill);background:var(--ck-fill);border-radius:min(calc(var(--ck-round) + 2px),16px);outline-offset:-4px}
+  @keyframes sb-go{to{translate:0 calc(100vh - var(--th,38px))}}.sb.tied .sb-thumb{animation:sb-go linear both;animation-timeline:scroll(root block)}
   .sb.hold .sb-thumb{cursor:grabbing}.sb-thumb:hover .sb-face{scale:1.16}.sb-face{width:21px;height:21px;transition:scale .15s}
   .sb.pic .sb-thumb{background:none;width:34px;height:44px;left:0}.sb.pic .sb-face{width:34px;height:42px}
   :host([data-bar=bar]) .sb{width:18px}:host([data-bar=bar]) :is(.sb-line,.sb-win){display:none}:host([data-bar=bar]) .sb-thumb{left:4px;width:10px;height:76px;border-radius:min(var(--ck-round),6px)}:host([data-bar=bar]) .sb-thumb:hover{left:2px;width:14px}:host([data-bar=bar]) .sb-face{display:none}

@@ -201,7 +201,7 @@
     if (x.join) p += `${nx},${pv}{${g(x.join)}}`;
     if (x.deco) p += `${nx}{border-bottom-width:0!important;border-image-width:22px 22px 0!important}${pv}{border-top-width:0!important;border-image-width:0 22px 22px!important}${P} [data-ck-card~="prev"][data-ck-card~="next"]{border-image-width:0 22px!important}`;
     if (x.btn) { p += `${P} ${BTN}{${g(x.btn)}}`; s += `${H} .btn:not(.soft){${g(x.btn)}}`; }
-    if (x.btnText) { p += `${P} ${BTN} *{color:${x.btnText}!important}`; s += `${H} .btn:not(.soft){color:${x.btnText}!important}`; }
+    if (x.btnText) { p += `${P} [data-ck-b] *{color:${x.btnText}!important}`; s += `${H} .btn:not(.soft){color:${x.btnText}!important}`; }
     if (x.well) { p += `${P} form[role="search"]>div:first-child>div{${g(x.well)}}`; s += `${H} .field{${g(x.well)}}`; }
     if (x.here) p += `${P} ${NAV}[data-ck-here]>:is(div,span){${g(x.here)}}`;
     if (x.hereText) p += `${P} ${NAV}[data-ck-here] *{color:${x.hereText}!important;text-shadow:none!important}`;
@@ -213,10 +213,10 @@
   }
   const page = document.createElement('style'), host = CK.el('style'); page.id = 'ck-style'; CK.root.append(host); let last = '';
   CK.on(() => {
-    const S = CK.S, k = [S.theme, S.tint, S.depth, S.readable, CK.dark, CK.xdark, !!CK.paused].join(); if (k === last) return; last = k;
+    const S = CK.S, k = [S.theme, S.tint, S.depth, S.deco, S.readable, CK.dark, CK.xdark, !!CK.paused].join(); if (k === last) return; last = k;
     const v = X[S.theme] && Chokgam.build(S, CK.dark), [p, s] = v ? compile(S.theme, v, CK.dark) : ['', ''];
     if (!page.isConnected) (document.head || document.documentElement).prepend(page);
-    page.textContent = p; host.textContent = s;
+    page.textContent = CK.skinCss(S.theme) + p; host.textContent = s;
   });
   // 설정 창의 작은 견본
   CK.styleSample = (box, card, s) => {

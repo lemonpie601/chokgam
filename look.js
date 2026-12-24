@@ -160,8 +160,11 @@
   let queued = false;
   // 글 칸과 떠 있는 창은 바로, 잘 안 바뀌는 메뉴와 옆칸은 0.4초에 한 번만 살핀다
   let slowAt = 0, path = '', later = 0;
+  // 우리 색으로 칠하는 단추에 이름표를 단다. 긴 이름 네 개를 모든 요소와 맞춰 보는 것보다 훨씬 싸다.
+  const BTN = '[data-testid="SideNav_NewTweet_Button"],[data-testid="tweetButton"],[data-testid="tweetButtonInline"],button[data-testid$="-follow"]';
   function run() {
     queued = false; if (!document.body || (document.hidden && !watch)) return;
+    if (themed()) for (const b of document.querySelectorAll(BTN)) if (!b.hasAttribute('data-ck-b')) b.setAttribute('data-ck-b', '');
     const now = performance.now(), slow = now - slowAt > 400 || path !== location.pathname;
     CK.adapt();
     if (themed()) { markCells(); markPops(); CK.markMedia(); CK.markSeen?.(); }

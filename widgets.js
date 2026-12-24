@@ -649,6 +649,7 @@
     }
     copy(text);
   }
+  CK.wg = { btn, xbtn, ticker, copy, insert, svg }; // 다른 위젯 파일도 같은 도구를 쓴다
   CK.register('kaomoji', {
     name: '카오모지 판', w: 310, h: 330, minW: 240, minH: 220,
     make(body, ctx) {
