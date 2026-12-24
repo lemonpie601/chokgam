@@ -3,6 +3,7 @@
   const D = Chokgam.DEFAULTS, LOOK = ['theme', 'tint', 'round', 'depth', 'gap', 'font', 'fontAll', 'enterScroll', 'pattern', 'patSize', 'patStrong', 'icons', 'logo', 'loader', 'bar', 'barIcon', 'css', 'photo', 'loadAnim', 'deco', 'concept', 'barTrail', 'avatar', 'cursor', 'navStyle', 'navHover', 'iconHover', 'avHover', 'enterAnim', 'hoverAnim', 'btnAnim', 'pageAnim', 'bgMove', 'widgetAnim', 'likeAnim', 'rtAnim', 'bmAnim', 'replyAnim', 'animSpeed', 'fxRing', 'fxStyle', 'fxLike', 'fxRt', 'fxClick', 'fxTrail', 'fxFall', 'fxFallAmount', 'fxCount', 'fxSize', 'fxSpread', 'fxPost', 'bgImage', 'bgDim', 'bgBlur', 'fxImage'];
   const ID = /^[a-z0-9_-]{0,40}$/i, IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
   CK.lookOf = () => Object.fromEntries(LOOK.map(k => [k, k === 'icons' ? { ...CK.S.icons } : CK.S[k]]));
+  CK.clean = (...a) => clean(...a);
   function clean(s, keys = Object.keys(D)) {
     const o = {};
     for (const k of keys) {

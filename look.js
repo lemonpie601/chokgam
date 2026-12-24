@@ -8,17 +8,17 @@
 
   /* 바뀌는 규칙은 style 하나에 모은다 */
   const dyn = document.createElement('style');
-  const put = css => { if (!dyn.isConnected && document.head) document.head.append(dyn); if (dyn.textContent !== css) dyn.textContent = css; };
+  const put = css => { if (!dyn.isConnected) (document.head || html).append(dyn); if (dyn.textContent !== css) dyn.textContent = css; };
   // X 에서 고른 강조색. 마음, 재게시 색과 같은 분홍과 초록은 건드리지 않는다.
-  let accent = ''; CK.accent = () => accent;
+  let accent = '', sure = false; CK.accent = () => accent;
   const ACCENTS = ['29, 155, 240', '255, 212, 0', '120, 86, 255', '255, 122, 0'];
   function findAccent() {
-    if (accent) return;
+    if (sure) return;
     const e = $('[role="tablist"] [style*="background-color: rgb("]') || $('[data-testid="tweetText"] a[style*="color: rgb("]');
     const m = e && e.getAttribute('style').match(/color: rgb\(([^)]+)\)/);
-    if (m && ACCENTS.includes(m[1])) { accent = m[1]; paint(); }
+    if (m && ACCENTS.includes(m[1])) { sure = true; if (accent !== m[1]) { accent = m[1]; paint(); } CK.keepLast(); }
   }
-  let turn = 0;
+  let turn = 0, shown = false;
   async function paint() {
     const S = CK.S, my = ++turn;
     Chokgam.apply(html, S, CK.dark);
@@ -29,6 +29,8 @@
     setAttr(html, 'data-ck-hide', hide || null);
     setAttr(html, 'data-ck-mini', mini ? '' : null);
     setAttr(html, 'data-ck-avatar', CK.avatars[S.avatar] ? S.avatar : null);
+    // 내 그림을 꺼내 오는 동안 나머지 꾸밈까지 기다리게 하지 않는다
+    if (!shown) { shown = true; const p = themed() && !S.bgImage && CK.patternCss(S.pattern), q = await CK.iconCss(true); if (my === turn) { if (p) setAttr(html, 'data-ck-bg', 'pattern'); put((p ? `body::before{background:${p.image} 0 0/${p.size}}` : '') + (CK.avatars[S.avatar] ? `html{--ck-avatar:${CK.avatarUrl(S.avatar)}}` : '') + q); } }
     let css = CK.avatars[S.avatar] ? `html{--ck-avatar:${CK.avatarUrl(S.avatar)}}` : '';
     if (CK.shapes[S.cursor]) css += CK.cursorCss();
     const img = await CK.images.url(S.bgImage), p = themed() && CK.patternCss(S.pattern), icons = await CK.iconCss();
@@ -159,6 +161,7 @@
 
   let queued = false;
   // 글 칸과 떠 있는 창은 바로, 잘 안 바뀌는 메뉴와 옆칸은 0.4초에 한 번만 살핀다
+  let pressed = false; // 신형은 마음을 눌러도 이 값만 바뀐다
   let slowAt = 0, path = '', later = 0;
   // 우리 색으로 칠하는 단추에 이름표를 단다. 긴 이름 네 개를 모든 요소와 맞춰 보는 것보다 훨씬 싸다.
   const BTN = '[data-testid="SideNav_NewTweet_Button"],[data-testid="tweetButton"],[data-testid="tweetButtonInline"],button[data-testid$="-follow"]';
@@ -166,7 +169,7 @@
     queued = false; if (!document.body || (document.hidden && !watch)) return;
     if (themed()) for (const b of document.querySelectorAll(BTN)) if (!b.hasAttribute('data-ck-b')) b.setAttribute('data-ck-b', '');
     const now = performance.now(), slow = now - slowAt > 400 || path !== location.pathname;
-    CK.adapt();
+    CK.adapt(); if (!pressed && html.hasAttribute('data-ck-new')) { pressed = true; new MutationObserver(schedule).observe(html, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] }); }
     if (themed()) { markCells(); markPops(); CK.markMedia(); CK.markSeen?.(); }
     CK.markChat();
     CK.watchMedia?.(); if (!mini) yieldTo();
@@ -179,10 +182,23 @@
       if (CK.S.mention) CK.readMentions();
     } else { clearTimeout(later); later = setTimeout(schedule, 420); }
   }
+  // 새 글과 새로 생긴 메뉴는 기다리지 않고, 화면에 그려지기 전에 바로 입힌다
+  const PART = 'header[role="banner"], [data-testid="sidebarColumn"], [data-testid="toolBar"], [data-testid="AppTabBar_Home_Link"]';
+  function urgent(ms) {
+    if (!themed() || CK.paused || !document.body) return;
+    let cells = false, part = false;
+    for (const m of ms) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1 || n.id === 'ck-host') continue;
+      if (!cells) { const c = n.closest('[data-testid="cellInnerDiv"]'); cells = c ? !c.hasAttribute('data-ck-cell') : !!n.querySelector('[data-testid="cellInnerDiv"]'); }
+      if (!part) part = n.matches(PART) || !!n.querySelector(PART);
+    }
+    if (part) { slowAt = 0; if (!document.hidden) return run(); }
+    if (cells) { CK.adapt(); markCells(); CK.markMedia(); }
+  }
   function schedule() { if (!queued) { queued = true; setTimeout(run, 60); } }
   // 글자만 바뀐 것과 우리가 넣은 단추는 무시한다
   const real = ms => { for (const m of ms) { for (const n of m.addedNodes) if (n.nodeType === 1 && !n.classList.contains('ck-pin') && !n.classList.contains('ck-burger') && n.id !== 'ck-host') return true; for (const n of m.removedNodes) if (n.nodeType === 1) return true; } return false; };
-  CK.schedule = schedule;
+  CK.schedule = schedule; CK.ACCENT_OK = a => ACCENTS.includes(a);
   const first = async () => {
     // 처음 깔았을 때 옆칸을 채워 둔다
     if (await CK.local.get('seeded', false)) {
@@ -196,14 +212,23 @@
   };
   CK.ready.then(async () => {
     readMode();
-    const who = await Promise.race([CK.ask({ t: 'who' }), new Promise(r => setTimeout(r, 1500))]);
-    mini = !!who?.mini || self !== top; watch = !!who?.watch;
-    let skin = ''; CK.on(() => { paint(); if (!mini && !watch) CK.drawDock(); const k = CK.S.theme + CK.S.font + CK.S.round; if (k !== skin) { skin = k; setTimeout(CK.relabel, 60); } });
+    // 작은 창인지는 확장 뒤편이 알지만, 잠들어 있으면 답이 늦다. 먼저 짐작으로 시작하고 답이 다르면 고친다.
+    const asked = Promise.race([CK.ask({ t: 'who' }), new Promise(r => setTimeout(r, 1500))]);
+    let hint = null; try { hint = sessionStorage.getItem('ck-mini'); } catch {}
+    if (CK.ACCENT_OK(CK.lastAccent)) accent = CK.lastAccent;
+    mini = self !== top || (hint ? hint === '1' : window.toolbar?.visible === false);
+    let skin = '', set = false; CK.on(() => { paint(); if (!mini && !watch && (set || hint || innerWidth >= 700)) CK.drawDock(); const k = CK.S.theme + CK.S.font + CK.S.round; if (k !== skin) { skin = k; setTimeout(CK.relabel, 60); } });
+    const open = () => { if (set) return; set = true; CK.drawDock(); CK.mount(); first().then(() => mini || CK.restore()); };
+    CK.emit();
+    asked.then(who => {
+      const m = self !== top || !!who?.mini; watch = !!who?.watch; if (self === top) try { sessionStorage.setItem('ck-mini', m ? '1' : '0'); } catch {} // 안에 든 X 창도 같은 서랍을 쓰므로 바깥 화면만 적는다
+      if (m === mini) { if (!mini && !watch && document.body) open(); return; }
+      mini = m; setAttr(html, 'data-ck-mini', m ? '' : null); // 먼저 적어 두어야 스크롤바 같은 것들이 다시 붙지 않는다
+      if (m) { CK.dropDock(); CK.dropWidgets(); } else if (document.body) open(); slowAt = 0; CK.emit();
+    });
     const go = () => {
-      CK.emit();
-      if (!mini && !watch) { CK.mount(); first().then(CK.restore); }
-      new MutationObserver(ms => real(ms) && schedule()).observe(html, { childList: true, subtree: true });
-      if (CK.isNew()) new MutationObserver(schedule).observe(html, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+      run(); if (!mini && !document.hidden && (hint || innerWidth >= 700)) open(); // 뒤에 숨은 탭은 무슨 탭인지 알고 나서 연다
+      new MutationObserver(ms => { if (real(ms)) { urgent(ms); schedule(); } }).observe(html, { childList: true, subtree: true });
       new MutationObserver(schedule).observe(html, { attributes: true, attributeFilter: ['data-theme', 'style'] });
       addEventListener('resize', () => { slowAt = 0; schedule(); });
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { slowAt = 0; schedule(); } });

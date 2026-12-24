@@ -70,7 +70,7 @@
   CK.markMedia = () => {
     if (CK.S.sharp) for (const p of $$('article [data-testid="tweetPhoto"]')) if (!seenPic.has(p) && p.querySelector('img')) { seenPic.add(p); eye.observe(p); }
     for (const p of $$('article :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"],[data-testid="card.wrapper"]), [data-testid="attachments"] :is(img,video)')) {
-      if (done.has(p)) continue; const w = p.getBoundingClientRect().width; if (w < 60) continue; const n = (tries.get(p) || 0) + 1; tries.set(p, n); if (n > 5) done.add(p);
+      if (done.has(p)) continue; const w = p.getBoundingClientRect().width; if (w < 60) continue; const n = tries.get(p) || { c: 0, t: performance.now() }; tries.set(p, n); if (++n.c > 5 && performance.now() - n.t > 3000) done.add(p); // 테두리가 늦게 생기기도 한다
       const box = boxed(p, p.closest('article, [data-testid="attachments"]')); if (box) { done.add(p); setAttr(box, 'data-ck-media', box.dataset.testid === 'card.wrapper' && !box.querySelector('[data-testid="videoPlayer"]') ? 'card' : 'photo'); }
     }
     for (const q of $$('article [role="link"][tabindex="0"]')) if (!done.has(q)) { done.add(q); if (q.querySelector('[data-testid="User-Name"]')) setAttr(boxed(q, q.closest('article'), 3) || q, 'data-ck-quote', ''); }

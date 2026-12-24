@@ -70,7 +70,7 @@
     const cur = (z, f, o) => url(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 26 26" width="${z}" height="${z}"><path d="${d || s}" fill="${d ? f : 'none'}" stroke="${d ? o : f}" stroke-width="${d ? 1.6 : 2.6}" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"/></svg>`);
     return `body{cursor:${cur(26, ink, '#fff')} 5 4,auto}:is(a,button,[role="button"],[role="link"],[role="tab"],article){cursor:${cur(32, '#fff', ink)} 14 14,pointer!important}`;
   };
-  CK.iconCss = async () => {
+  CK.iconCss = async quick => {
     let css = '';
     // svg 상자에 바로 칠한다. 구형과 신형의 감싸는 구조가 달라도 똑같이 먹는다.
     const rule = (sels, v, on, img) => {
@@ -81,7 +81,7 @@
     };
     for (const [k, v] of Object.entries(CK.S.icons || {})) {
       const slot = CK.iconSlots[k]; if (!slot || !v) continue;
-      const img = v.startsWith('img:') ? await CK.images.url(v.slice(4)) : '';
+      const img = quick ? '' : v.startsWith('img:') ? await CK.images.url(v.slice(4)) : '';
       if (!img && !SH[v]) continue;
       css += rule(slot[1], v, false, img) + rule(slot[2], v, true, img);
       if (!slot[2].length && slot[1][0].startsWith(NAV)) css += rule(slot[1].map(s => s + '[data-ck-here]'), v, true, img);

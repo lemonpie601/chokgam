@@ -319,6 +319,7 @@
     ].filter(Boolean));
   }
   function badge() { main.querySelector('.dk-b').textContent = CK.paused ? '쉼' : CK.S.focus ? '집중' : ''; main.setAttribute('aria-label', `촉감 차림표${CK.S.ai ? ', AI 표기 자동 켜짐' : ''}`); }
+  CK.dropDock = () => { dock && dock.remove(); dock = null; };
   CK.drawDock = () => {
     if (!CK.S.dock) { dock && dock.remove(); dock = null; return; }
     CK.mount();

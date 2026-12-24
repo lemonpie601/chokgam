@@ -309,11 +309,14 @@
     l.ctx = ctx; live.set(it.id, l);
     try { l.clean = d.make(body, ctx); } catch (e) { body.textContent = '이 위젯을 열지 못했어요.'; console.error('[촉감]', it.type, e); }
   }
+  // 작은 창이었던 것을 뒤늦게 알았을 때 화면에서만 치운다. 저장된 것은 그대로다.
+  let gone = false;
+  CK.dropWidgets = () => { gone = true; for (const l of live.values()) { try { l.clean && l.clean(); } catch {} l.el.remove(); } live.clear(); rack.hidden = true; };
   CK.restore = async () => {
     if (!items.length) items = (await CK.local.get('widgets', { items: [] })).items;
     [...items].sort((a, b) => (a.dock || 0) - (b.dock || 0)).forEach(show);
     CK.local.watch('widgets', v => {
-      if (!v || v.by === tab) return; // 다른 탭에서 바뀐 것만 따라간다
+      if (!v || v.by === tab || gone) return; // 다른 탭에서 바뀐 것만 따라간다
       const ids = new Set(v.items.map(i => i.id));
       for (const [id, l] of live) if (!ids.has(id) && !l.it.temp) { try { l.clean && l.clean(); } catch {} l.el.remove(); live.delete(id); }
       const old = new Map(items.map(i => [i.id, i]));
@@ -341,7 +344,9 @@
   /* 배경 일꾼에게 부탁하기 (창 열기, 멘션 탭) */
   CK.ask = msg => new Promise(r => { if (!alive()) return r(); chrome.runtime.sendMessage(msg, v => { void chrome.runtime.lastError; r(v); }); });
 
-  CK.ready = new Promise(r => chrome.storage.sync.get(DEFAULTS, v => { CK.S = Object.assign(CK.S, v); r(); }));
+  // ready: 그려도 되는 때(지난번 모습을 기억해 두었으면 곧바로). synced: 저장된 진짜 설정을 읽은 때.
+  CK.ready = new Promise(r => { CK.go = r; });
+  CK.synced = new Promise(r => chrome.storage.sync.get(DEFAULTS, v => { const was = JSON.stringify(CK.S); Object.assign(CK.S, v); r(was !== JSON.stringify(CK.S)); }));
   chrome.storage.onChanged.addListener((ch, area) => {
     if (area && area !== 'sync') return;
     let diff = false;

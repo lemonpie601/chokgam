@@ -34,7 +34,7 @@
 
   CK.ready.then(async () => {
     old = await CK.local.get('seen', []); CK.schedule?.();
-    if (!first || CK.S.quiet >= 1) return; await new Promise(r => setTimeout(r, 400));
+    await CK.synced; if (!first || CK.S.quiet >= 1) return; await new Promise(r => setTimeout(r, 400));
     // 처음 한 번: 이미 쓰던 사람의 움직임도 조용하게. 되돌릴 수 있다.
     const calm = CK.moods.calm[2], loud = Object.keys(calm).some(k => CK.S[k] !== calm[k]), was = Object.fromEntries(Object.keys(calm).map(k => [k, CK.S[k]]));
     // 메뉴 아이콘이 서로 같으면 무엇이 무엇인지 알 수 없다. 하트만 남기고 원래대로 둔다.
