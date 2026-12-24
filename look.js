@@ -181,9 +181,14 @@
   CK.schedule = schedule;
   const first = async () => {
     // 처음 깔았을 때 옆칸을 채워 둔다
-    if (await CK.local.get('seeded', false)) return;
+    if (await CK.local.get('seeded', false)) {
+      // 쓰던 사람에게 바뀐 조작을 딱 한 번 알린다
+      if (!await CK.local.get('hello2', false)) { await CK.local.set('hello2', true); setTimeout(() => CK.toast({ key: 'hello', title: '이제 화면에서 바로 바꿔요.', body: '바꾸고 싶은 곳을 콕 누르면 그 자리에서 고칠 수 있어요.', action: '해 보기', ms: 12000, onaction: () => CK.pick.start() }), 1500); }
+      return;
+    }
+    await CK.local.set('hello2', true);
     await CK.local.set('seeded', true);
-    for (const [t, h] of [['frame', 260], ['friends', 190], ['refresh', 200], ['mentions', 210]]) if (CK.types[t]) CK.addWidget(t, {}, { dock: true, h });
+    for (const [t, h] of [['refresh', 84], ['folder', 380]]) if (CK.types[t]) CK.addWidget(t, {}, { dock: true, h });
   };
   CK.ready.then(async () => {
     readMode();

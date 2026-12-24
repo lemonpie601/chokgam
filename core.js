@@ -179,6 +179,8 @@
   const rack = CK.rack = CK.el('div', { class: 'rack', hidden: true });
   CK.layer.append(rack);
   rack.append(CK.el('div', { class: 'rack-top' }, CK.el('b', {}, '내 서랍'), CK.el('button', { type: 'button', class: 'txt', onclick: () => { CK.toggleDrawer(); CK.panel.open('widget'); } }, '위젯 더하기'), CK.el('button', { type: 'button', class: 'txt', onclick: () => CK.toggleDrawer() }, '닫기')));
+  // 옆칸 맨 아래에는 늘 더하기 단추가 있다
+  const plus = CK.el('button', { type: 'button', class: 'rack-add', onclick: () => CK.panel.open('widget') }, '위젯 넣기'); rack.append(plus);
   const dockable = d => !d.bare || d.rack;
   const docked = () => items.filter(i => i.dock).sort((a, b) => a.dock - b.dock);
   const reorder = list => { list.forEach((i, n) => { i.dock = n + 1; const l = live.get(i.id); l && rack.append(l.el); }); };
@@ -209,7 +211,7 @@
   };
   CK.toggleDrawer = () => { if (CK.drawer == null) return; CK.drawer = CK.drawer === 'open' ? 'shut' : 'open'; rack.hidden = CK.drawer === 'shut'; CK.relabel(); CK.drawDock?.(); if (!rack.hidden) CK.playAnim?.(rack, 'none'); };
   addEventListener('pointerdown', e => { if (CK.drawer === 'open' && !e.composedPath().includes(host)) CK.toggleDrawer(); }, true);
-  const sized = () => { host.dataset.size = innerWidth < 700 ? 'phone' : innerWidth < 1265 ? 'tab' : 'pc'; };
+  const sized = () => { host.dataset.size = innerWidth < 700 ? 'phone' : innerWidth < 1265 ? 'tab' : 'pc'; const w = document.documentElement?.clientWidth; if (w) host.style.setProperty('--vw', w + 'px'); };
   sized(); addEventListener('resize', sized);
   CK.addWidget = (type, data = {}, at = {}) => {
     const d = CK.types[type]; if (!d) return;
@@ -228,6 +230,15 @@
     [...live.keys()].forEach(id => { const l = live.get(id); try { l.clean && l.clean(); } catch {} l.el.remove(); }); live.clear();
     items = list; [...items].sort((a, b) => (a.dock || 0) - (b.dock || 0)).forEach(show); store();
   };
+  // 치우되, 적어 둔 것까지 그 자리로 되돌릴 수 있게
+  CK.tossWidget = (ids, after) => {
+    const kept = items.filter(i => ids.includes(i.id)).map(i => ({ ...i, data: structuredClone(i.data) })); if (!kept.length) return;
+    const name = CK.types[kept[0].type].name; ids.forEach(CK.removeWidget); after?.();
+    if (kept.every(k => k.temp)) return;
+    CK.toast({ key: 'toss', title: kept.length > 1 ? `위젯 ${kept.length}개를 치웠어요.` : `${name}${/[가-힣]$/.test(name) && (name.charCodeAt(name.length - 1) - 44032) % 28 ? '을' : '를'} 치웠어요.`, action: '되돌리기', ms: 9000, onaction: () => { kept.forEach(k => { items.push(k); show(k); }); reorder(docked()); live.forEach(l => l.it.dock && l.place()); store(); after?.(); } });
+  };
+  // 방금 넣은 위젯이 어디 있는지 보여 준다
+  CK.pointWidget = id => { const l = live.get(id); if (!l) return; if (l.it.dock) l.el.scrollIntoView({ block: 'nearest' }); l.el.classList.add('fresh'); setTimeout(() => l.el.classList.remove('fresh'), 1600); };
   CK.removeWidget = id => {
     const l = live.get(id); if (l) { try { l.clean && l.clean(); } catch {} l.el.remove(); live.delete(id); }
     items = items.filter(i => i.id !== id); store();
@@ -239,8 +250,8 @@
     const name = CK.el('span', { class: 'w-name' }, d.name);
     const inout = dockable(d) && CK.el('button', { type: 'button', onclick: () => { it.dock ? float(el.getBoundingClientRect()) : CK.dockWidget(it.id); label(); store(); } }, CK.el('i', { class: 'ic-dock' }));
     const label = () => { if (inout) { const t = it.dock ? '옆칸에서 꺼내기' : '옆칸에 넣기'; inout.title = t; inout.setAttribute('aria-label', t); inout.hidden = !it.dock && rack.hidden; } };
-    const fold = CK.el('button', { type: 'button', 'aria-label': '접기', onclick: () => { it.min = !it.min; el.classList.toggle('min', it.min); fold.setAttribute('aria-label', it.min ? '펴기' : '접기'); store(); } }, CK.el('i', { class: 'ic-fold' }));
-    const bar = CK.el('div', { class: 'w-bar' }, name, inout, !d.bare && fold, CK.el('button', { type: 'button', 'aria-label': d.name + ' 닫기', onclick: () => CK.removeWidget(it.id) }, CK.el('i', { class: 'ic-x' })));
+    const fold = CK.el('button', { type: 'button', 'aria-label': '접기', title: '접기, 펴기', onclick: () => { it.min = !it.min; el.classList.toggle('min', it.min); fold.setAttribute('aria-label', it.min ? '펴기' : '접기'); store(); } }, CK.el('i', { class: 'ic-fold' }));
+    const bar = CK.el('div', { class: 'w-bar' }, name, inout, !d.bare && fold, CK.el('button', { type: 'button', 'aria-label': d.name + ' 닫기', title: '치우기', onclick: () => CK.tossWidget([it.id]) }, CK.el('i', { class: 'ic-x' })));
     const grip = CK.el('div', { class: 'w-grip', 'aria-hidden': 'true' });
     const el = CK.el('section', { class: `w w-${it.type}${d.bare ? ' bare' : ''}${it.min ? ' min' : ''}`, 'aria-label': d.name, 'data-id': it.id }, bar, body, grip);
     const float = r => { it.dock = 0; it.x = r.left; it.y = r.top; el.classList.remove('in'); CK.layer.append(el); el.style.zIndex = ++top; place(); };
@@ -272,7 +283,7 @@
       const mv = m => { if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
         if (!moved && moving && it.dock) { const r = el.getBoundingClientRect(); it.w = el.offsetWidth; float(r); o.x = r.left; o.y = r.top; o.w = it.w; }
         moved = true; if (moving) rack.classList.toggle('drop', dockable(d) && over(m)); el.classList.add('drag'); fn(m.clientX - sx, m.clientY - sy, o); place(); };
-      const up = u => { rack.classList.remove('drop'); host.removeAttribute('data-drag'); removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); el.classList.remove('drag'); if (moved && moving && dockable(d) && over(u)) CK.dockWidget(it.id, slot(u)); if (moved && moving) settle(); if (moved) { el.addEventListener('click', c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true }); setTimeout(() => el.dispatchEvent(new CustomEvent('ck-dragend'))); store(); } };
+      const up = u => { rack.classList.remove('drop'); host.removeAttribute('data-drag'); removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); el.classList.remove('drag'); if (moved && moving && dockable(d) && over(u)) CK.dockWidget(it.id, slot(u)); if (moved && moving) settle(); if (moved) { el.addEventListener('click', c => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true, signal: AbortSignal.timeout(60) }); setTimeout(() => el.dispatchEvent(new CustomEvent('ck-dragend'))); store(); } };
       host.setAttribute('data-drag', ''); addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
     };
     const move = e => { if (e.composedPath().some(n => n.matches && n.matches('button, input, textarea, select, a, [contenteditable], [data-nodrag]'))) return; e.preventDefault(); drag(e, (dx, dy, o) => { it.x = clamp(o.x + dx, 40 - it.w, innerWidth - 40); it.y = clamp(o.y + dy, 0, innerHeight - 36); }, true); };
@@ -313,7 +324,7 @@
       });
       items.push(...temps);
       // 순서가 달라졌을 때만 다시 꽂는다. 그냥 꽂으면 안쪽 창이 새로 고쳐진다.
-      const want = docked().map(i => live.get(i.id)?.el).filter(Boolean); if (want.some((e, i) => rack.children[i] !== e)) want.forEach(e => rack.append(e));
+      const want = docked().map(i => live.get(i.id)?.el).filter(Boolean); const kids = [...rack.children].filter(e => e.classList.contains('w')); if (want.some((e, i) => kids[i] !== e)) want.forEach(e => rack.append(e));
       items.forEach(show);
     });
     addEventListener('resize', () => live.forEach(l => l.place()));
@@ -372,7 +383,8 @@
   .w.drag,.w.drag .w-bar{cursor:grabbing}
   .w-name{flex:1;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .w-bar button{flex:none;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:9px;background:none;color:var(--ck-muted)}
-  @media (hover:hover){.w-bar button,.w-grip{opacity:0;transition:opacity .12s}.w:is(:hover,:focus-within) :is(.w-bar button,.w-grip){opacity:1}}
+  @media (hover:hover){.w-bar button,.w-grip{opacity:.38;transition:opacity .12s}.w:is(:hover,:focus-within) :is(.w-bar button,.w-grip){opacity:1}}
+  .w.fresh{outline:3px solid var(--ck-ink);outline-offset:3px}
   .w-bar button:hover{background:var(--ck-well);color:var(--ck-text)}
   .ic-x,.ic-fold{display:block;width:12px;height:12px;position:relative}
   .ic-x::before,.ic-x::after,.ic-fold::before{content:"";position:absolute;left:0;top:5px;width:12px;height:2px;border-radius:2px;background:currentColor}
@@ -390,6 +402,7 @@
   .w.bare .w-grip{opacity:0}.w.bare:hover .w-grip{opacity:1}
   .rack{position:absolute;display:flex;flex-direction:column;gap:14px;overflow:auto;padding:2px 6px 24px;margin:0 -6px;box-sizing:content-box;pointer-events:none;scrollbar-width:none}
   .rack[hidden]{display:none}.rack>.w{pointer-events:auto}
+  .rack-add{order:999;flex:none;align-self:stretch;min-height:42px;pointer-events:auto;border:1.5px dashed var(--ck-line);border-radius:min(var(--ck-round),16px);background:none;color:var(--ck-muted);font-weight:600}.rack-add:hover{border-color:var(--ck-ink);color:var(--ck-ink)}.rack.drawer .rack-add,.layer.hush .rack-add{display:none}
   .rack.drop{outline:2px dashed var(--ck-ink);outline-offset:-2px;border-radius:min(var(--ck-round),24px)}
   .rack.drawer{inset:16px 16px 16px auto;width:340px;margin:0;padding:14px;box-sizing:border-box;pointer-events:auto;background:var(--ck-page);border-radius:min(var(--ck-round),24px);box-shadow:var(--ck-float);z-index:70000;overscroll-behavior:contain}
   .rack-top{display:none;align-items:center;gap:6px;flex:none;font-size:16px}.rack-top b{flex:1}.rack.drawer .rack-top{display:flex;position:sticky;top:-14px;z-index:3;margin:-14px -14px 0;padding:12px 10px 8px 18px;background:var(--ck-page)}
@@ -403,7 +416,7 @@
   .layer.hush .rack>.w{display:none}
   .ic-dock{display:block;width:14px;height:12px;border:2px solid currentColor;border-right-width:6px;border-radius:3px}
   .toasts{position:fixed;right:20px;bottom:20px;display:grid;gap:10px;justify-items:end;pointer-events:none}
-  :host([data-panel]) .toasts{right:auto;left:20px;justify-items:start}
+  :host([data-panel=right]) .toasts{right:auto;left:20px;justify-items:start}
   .toast{pointer-events:auto;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(360px,calc(100vw - 40px));padding:12px 16px;background:var(--ck-card);color:var(--ck-text);border-radius:min(var(--ck-round),18px);box-shadow:var(--ck-float)}
   .toast.go{cursor:pointer}
   .toast img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}

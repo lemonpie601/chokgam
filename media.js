@@ -36,9 +36,10 @@
   }, 600); };
   let was = '';
   CK.on(() => {
+    const bs = document.getElementById('ck-boot'); if (bs) bs.media = CK.paused ? 'not all' : ''; // 원래 X 를 볼 때는 바탕색도 벗긴다
     const S = CK.S; setAttr(html, 'data-ck-deco', S.theme === 'off' ? null : S.deco); setAttr(html, 'data-ck-photo', S.theme === 'off' && S.photo === 'auto' ? null : S.photo === 'auto' ? BY[S.theme] || 'line' : S.photo);
     const k = [S.loader, S.barIcon, S.logo, S.loadAnim, S.theme, S.tint, CK.dark].join(); if (k === was) return; was = k;
-    waitEl.textContent = FRAMES + loadCss('.ck-wait>i') + loadCss('.rf-b.busy .rf-ic>*').replace(/width:96px/g, 'width:48px').replace(/24px 18px/g, '12px 11px'); boot();
+    waitEl.textContent = FRAMES + loadCss('.ck-wait>i') + loadCss('.rf-b.busy .rf-ic>*').replace(/width:96px/g, 'width:48px').replace(/24px 18px/g, '12px 11px'); CK.toolWait(FRAMES + loadCss('.ck-wait>i')); boot();
   });
 
   /* X 에서 고른 강조색은 클래스마다 박혀 있다. 그 규칙을 찾아 지금 색으로 다시 칠한다. */

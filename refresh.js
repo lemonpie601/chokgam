@@ -16,7 +16,7 @@
     const f = fresh(); if (f.btn) f.btn.click(); else if (location.pathname === '/home') home()?.click(); else location.reload();
   };
   CK.register('refresh', {
-    name: '새로고침', w: 200, h: 206, minW: 150, minH: 150,
+    name: '새로고침', w: 200, h: 206, minW: 150, minH: 80,
     make(body, ctx) {
       const d = ctx.data, ic = el('span', { class: 'rf-ic' }), num = el('b', { class: 'rf-n' }), lab = el('span', { class: 'rf-l' });
       const btn = el('button', { type: 'button', class: 'rf-b', onclick: go }, ic, num);
@@ -50,6 +50,7 @@
   .w-body.rf{display:grid;justify-items:center;align-content:start;gap:7px;padding-top:8px}
   .rf-b{position:relative;width:72px;height:72px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--ck-fill);color:var(--ck-onfill);box-shadow:var(--ck-pill)}.rf-b:active{transform:scale(.94)}
   .rf-n{position:absolute;right:-6px;top:-4px;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:var(--ck-card);color:var(--ck-text);box-shadow:0 0 0 2px var(--ck-ink);font-size:14px;line-height:26px}.rf-n[hidden]{display:none}
+  .w.in>.w-body.rf{grid-template-columns:auto 1fr auto;align-items:center;justify-items:start;gap:12px;padding:0 12px 12px 14px}.w.in>.rf .rf-b{width:40px;height:40px;box-shadow:none}.w.in>.rf .rf-ic{scale:.62}.w.in>.rf .rf-n{right:-8px;top:-6px;min-width:22px;height:22px;font-size:12px;line-height:22px}
   .rf-l{font-weight:700}.rf-s{width:auto;padding:5px 8px;font-size:13px}
   `);
 })();

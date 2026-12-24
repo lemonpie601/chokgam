@@ -66,9 +66,9 @@
     const C = m => Math.min(c, m), d = s.depth / 100, t = s.theme;
     const L = tone(t, dark), M = MORE[t] || {};
     if (!L || t === 'off') return null;
-    const page = lch(L[0], C(M.pc != null ? (dark ? Math.min(M.pc * 1.4, .022) : M.pc) : dark ? .022 : t === 'clay' ? .04 : t === 'flat' ? .008 : .018), h);
+    const page = lch(L[0], C(M.pc != null ? (dark ? Math.min(M.pc * 1.4, .022) : M.pc) : dark ? .022 : t === 'clay' ? .04 : t === 'flat' ? .003 : .018), h);
     const card = lch(L[1], C(M.cc != null ? M.cc : dark ? .02 : t === 'neu' ? .018 : t === 'felt' ? .05 : t === 'blueprint' ? .03 : .006), h);
-    const well = t === 'neu' ? card : lch(dark ? (M.l && L[1] <= .19 ? L[1] + .05 : L[1] - .05) : t === 'clay' ? .945 : t === 'wabi' ? .895 : t === 'material' ? .915 : t === 'skeuo' ? .925 : .93, C(M.cc === 0 ? 0 : .022), h);
+    const well = t === 'neu' ? card : lch(dark ? (M.l && L[1] <= .19 ? L[1] + .05 : L[1] - .05) : t === 'clay' ? .945 : t === 'wabi' ? .895 : t === 'material' ? .915 : t === 'skeuo' ? .925 : .93, C(M.cc === 0 ? 0 : t === 'flat' ? .008 : .022), h);
     const ink = M.mono ? (dark ? '#f1f2f3' : '#14181d') : M.neon ? lch(.84, Math.min(.15, c * 1.7), h) : dark ? lch(.82, C(.1), h) : lch(t === 'retro' || t === 'wabi' ? .39 : M.hot ? .5 : M.deep ? .34 : .44, M.hot ? Math.min(.2, c * 2) : C(.13), h);
     const v = {
       page, card, well, ink,

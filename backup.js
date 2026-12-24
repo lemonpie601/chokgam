@@ -16,22 +16,23 @@
     }
     return o;
   }
-  /* 지난 모습: 겉모습을 바꾸면 바꾸기 직전 모습을 쌓아 둔다. 슬라이더를 끄는 동안은 한 번만. */
-  let past = [], lastPush = 0; const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* 되돌리기: 꾸민 것과 켜고 끈 것을 한 줄로 쌓는다. 고를 때마다 한 칸, 막대를 끄는 동안은 한 번만. */
+  const SNAP = Object.keys(D).filter(k => !['quiet', 'focus'].includes(k)), snap = () => Object.fromEntries(SNAP.map(k => [k, k === 'icons' || k === 'navHide' ? { ...CK.S[k] } : CK.S[k]]));
+  let past = [], lastPush = 0, lastKey = ''; const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   CK.local.get('past', []).then(v => { past = [...v, ...past].slice(-12); });
   const rawSet = CK.set; let undoing = false;
   CK.set = (k, v) => {
     if (CK.paused) CK.pause(false);
     const o = typeof k === 'object' ? k : { [k]: v };
-    if (!undoing && Object.keys(o).some(x => LOOK.includes(x) && !same(o[x], CK.S[x]))) {
-      const now = Date.now();
-      if (now - lastPush > 1200) { past.push(CK.lookOf()); past = past.slice(-12); CK.local.set('past', past); }
-      lastPush = now;
+    if (!undoing && Object.keys(o).some(x => SNAP.includes(x) && !same(o[x], CK.S[x]))) {
+      const now = Date.now(), key = Object.keys(o).join(), hold = Object.keys(o).length === 1 ? typeof o[key] === 'number' ? 1200 : key === 'tint' ? 300 : 0 : 0;
+      if (key !== lastKey || now - lastPush > hold) { past.push(snap()); past = past.slice(-12); CK.local.set('past', past); }
+      lastPush = now; lastKey = key;
     }
     rawSet(o);
   };
   CK.canUndo = () => past.length > 0;
-  CK.undoLook = () => { const p = past.pop(); if (!p) return; CK.toasts.querySelector('[data-key="concept"]')?.remove(); undoing = true; CK.set(clean(p, LOOK)); undoing = false; lastPush = 0; CK.local.set('past', past); };
+  CK.undoLook = () => { const p = past.pop(); if (!p) return; CK.toasts.querySelector('[data-key="concept"]')?.remove(); undoing = true; CK.set(clean(p, SNAP)); undoing = false; lastPush = 0; CK.local.set('past', past); };
 
   /* 원래 X 보기: 저장하지 않고 이 탭에서만 잠깐 벗는다 */
   let kept = null;
