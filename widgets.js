@@ -299,7 +299,7 @@
   /* ---------- 메모 ---------- */
   const PAPERS = [['노랑', '#fdf0a2'], ['분홍', '#ffd2df'], ['라벤더', '#e1d5ff'], ['민트', '#ccefdb'], ['하늘', '#cde5ff']];
   CK.register('memo', {
-    name: '메모', w: 220, h: 220, minW: 160, minH: 130,
+    name: '메모', w: 220, h: 220, minW: 160, minH: 150,
     make(body, ctx) {
       const d = ctx.data;
       const ta = el('textarea', { class: 'memo-text', placeholder: '여기에 적어요', 'aria-label': '메모 내용' });
@@ -404,7 +404,7 @@
     return Math.round((Date.UTC(y, m - 1, day) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
   };
   CK.register('dday', {
-    name: '디데이', w: 230, h: 190, minW: 180, minH: 150,
+    name: '디데이', w: 230, h: 190, minW: 200, minH: 160,
     make(body, ctx) {
       const d = ctx.data;
       let dead = false, editing = !d.date;
@@ -500,7 +500,7 @@
 
   /* ---------- 액자 ---------- */
   CK.register('frame', {
-    name: '액자', w: 260, h: 320, minW: 160, minH: 90,
+    name: '액자', w: 260, h: 320, minW: 160, minH: 130,
     make(body, ctx) {
       const d = ctx.data;
       let dead = false, last = Date.now(), seq = 0;
@@ -822,8 +822,9 @@
   .w-memo .w-body{display:flex;flex-direction:column;gap:6px;overflow:hidden;padding-bottom:10px}
   .memo-text{flex:1;min-height:0;width:100%;border:0;padding:2px;resize:none;background:transparent;color:var(--ck-text);font-size:15px;line-height:1.55}
   .memo-text::placeholder{color:var(--ck-muted)}
-  .memo-dots{display:flex;gap:7px;flex:none}
-  .memo-dot{width:18px;height:18px;border-radius:50%;background:var(--c);border:1px solid rgba(43,37,51,.45)}
+  .memo-dots{display:flex;gap:8px;flex:none}
+  .memo-dot{position:relative;flex:none;width:20px;height:20px;border-radius:50%;background:var(--c);border:1px solid rgba(43,37,51,.45)}
+  .memo-dot::after{content:"";position:absolute;inset:-6px -4px}
   .memo-dot[aria-pressed=true]{border:3px solid #4a3879}
 
   .w-todo .w-body{display:flex;flex-direction:column;gap:8px;overflow:hidden}
@@ -855,7 +856,7 @@
   .dd-date{font-size:12px;color:var(--ck-muted)}
   .dd-edit{align-self:center;font-size:12px}
   .dd-form{display:grid;gap:6px}.dd-form .field{padding:5px 9px}
-  .dd-actions{align-items:center;justify-content:space-between}.dd-actions .txt{font-size:12px;padding:2px}.dd-actions .btn{margin-left:auto;padding:5px 10px;font-size:13px}
+  .dd-actions{align-items:center;justify-content:space-between}.dd-actions .txt{font-size:12px;padding:6px 4px}.dd-actions .btn{margin-left:auto;padding:5px 10px;font-size:13px}
 
   .w-timer .w-body{display:flex;flex-direction:column;gap:8px;overflow:hidden}
   .tm-ring{flex:1;min-height:0;position:relative;display:grid;place-items:center}

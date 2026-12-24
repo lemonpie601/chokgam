@@ -13,6 +13,7 @@
   *{box-sizing:border-box}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
   :is(button,input,textarea,select,a,[tabindex]):focus-visible{outline:2px solid var(--ck-ink);outline-offset:2px}
   .txt{border:0;background:none;padding:6px 8px;border-radius:8px;font-weight:600;color:var(--ck-text);text-decoration:none;white-space:nowrap}.txt:hover{background:var(--ck-well)}.txt:disabled{color:var(--ck-muted);opacity:.55;cursor:default;background:none}
+  .txt,.btn{flex:none;white-space:nowrap}
   .btn{border:0;border-radius:10px;padding:9px 14px;background:var(--ck-fill);color:var(--ck-onfill);font-weight:600;text-decoration:none}.btn.soft{background:var(--ck-well);color:var(--ck-text)}.btn:hover{opacity:.88}
   .field{width:100%;border:1px solid var(--ck-line);border-radius:10px;padding:9px 11px;background:var(--ck-page);color:var(--ck-text)}.field::placeholder{color:var(--ck-muted)}
   input[type=search]::-webkit-search-cancel-button{appearance:none}

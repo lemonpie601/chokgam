@@ -266,6 +266,7 @@ html[data-ck-theme] :is([data-testid="pillLabel"], button:has([data-testid="pill
 html[data-ck-bg="pattern"]:not([data-ck-home]) [data-testid="primaryColumn"]:is(.r-14lw9ot, .r-kemksi) { background-color: color-mix(in srgb, var(--ck-page) 82%, transparent) !important; }
 
 /* 신형 화면: X 가 쓰는 색 변수를 갈아 끼운다 */
+html[data-ck-theme] { --x-bg-primary: var(--ck-card); --x-bg-secondary: var(--ck-well); --x-bg-tertiary: var(--ck-well); --x-bg-inputs: var(--ck-well); --x-bg-sheets: var(--ck-card); --x-bg-modal: var(--ck-card); --x-fg-primary: var(--ck-text); --x-fg-secondary: var(--ck-muted); --x-fg-brand: var(--ck-ink); --x-fg-on-brand: var(--ck-onink); --x-border-normal: var(--ck-line); --x-border-divider: var(--ck-line); --x-btn-primary: var(--ck-fill); --x-fg-inverted: var(--ck-onfill); }
 html[data-ck-new][data-ck-theme] { --x-bg-primary: var(--ck-page); --x-bg-secondary: var(--ck-well); --x-bg-tertiary: var(--ck-well); --x-bg-inputs: var(--ck-well); --x-bg-sheets: var(--ck-card); --x-bg-modal: var(--ck-card); --x-fg-secondary: var(--ck-muted); --x-fg-brand: var(--ck-ink); --x-fg-on-brand: var(--ck-onink); }
 html[data-ck-new][data-ck-theme] :is([data-ck-card], [data-ck-side], [data-ck-compose]) { --x-bg-primary: var(--ck-card); }
 html[data-ck-new][data-ck-theme] [data-ck-side] { background-image: none !important; }
@@ -334,6 +335,10 @@ html[data-ck-theme="retro"] [data-ck-wrap~="prev"][data-ck-shut], html[data-ck-t
 html[data-ck-theme] { --ck-mark: var(--ck-ink); }
 html[data-ck-theme]:is([data-theme="dark"], [style*="color-scheme: dark"]) { --ck-mark: oklch(from var(--ck-ink) .5 c h); }
 html[data-ck-theme] [data-testid="tweetPhoto"] { background-color: var(--ck-well); }
+
+/* 칸이 504px 보다 좁으면 X 는 휴대폰 화면으로 보고 세로 사진 한 장의 상자를 끝까지 늘린다. 그러면 사진 옆 빈 곳까지 사진으로 눌린다.
+   사진 크기가 정해져 있는 상자는 그 크기에만 맞춘다. 옆 빈 곳은 원래 X 처럼 글이 열린다. */
+html[data-ck-theme] [data-ck-media]:has(a > div[style*="width:"][style*="height:"] > div > [data-testid="tweetPhoto"]) { align-self: flex-start !important; max-width: 100%; }
 
 /* 사진 테두리. 그림을 가리는 장식은 마우스를 올리면 비켜난다. */
 html[data-ck-photo] [data-ck-media] { border-color: var(--ck-line) !important; }

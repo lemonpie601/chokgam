@@ -220,6 +220,8 @@
     if (at.dock && dockable(d)) it.dock = docked().length + 1;
     if (at.temp) it.temp = true;
     items.push(it); show(it); store();
+    // 처음 띄울 때 몇 픽셀이 모자라 스크롤이 생기면 그만큼 키운다
+    if (!d.bare) requestAnimationFrame(() => { const l = live.get(it.id), b = l?.el.querySelector('.w-body'); if (!b) return; const more = b.scrollHeight - b.clientHeight; if (more > 0 && more < 60) { it.h += more + 1; l.place(); store(); } });
     if (it.dock) { if (at.first) CK.dockWidget(it.id, 0); rack.scrollTo({ top: at.first ? 0 : 1e6 }); }
     return it.id;
   };
@@ -258,7 +260,9 @@
     const place = () => {
       label();
       if (it.dock) { el.style.cssText = `height:${clamp(it.h, d.minH || 60, 900)}px`; return; }
-      it.w = clamp(it.w, d.minW || 120, innerWidth - 16); it.h = clamp(it.h, d.minH || 60, innerHeight - 16);
+      // 테두리가 두꺼운 재질은 그만큼 더 커야 안이 잘리지 않고, 창 이름과 단추 셋은 늘 다 보여야 한다
+      const ex = el.offsetWidth - el.clientWidth, ey = el.offsetHeight - el.clientHeight;
+      it.w = clamp(it.w, Math.max(d.minW || 120, d.bare ? 0 : 214) + (d.bare ? 0 : ex), innerWidth - 16); it.h = clamp(it.h, (d.minH || 60) + (d.bare ? 0 : ey), innerHeight - 16);
       el.style.width = it.w + 'px'; el.style.height = it.h + 'px';
       // 창은 늘 화면 안에 다 들어오게 보여 준다. 끄는 동안과 스티커는 밖으로 나가도 된다.
       const free = d.bare || el.classList.contains('drag'), high = it.min ? 40 : it.h;
@@ -299,7 +303,7 @@
       resize: (w, h) => { it.w = w; it.h = h; place(); storeSoon(); },
       docked: () => !!it.dock,
       // 옆칸에서는 내용만큼만 자리를 차지한다
-      fit: (max = 420) => { l.fit = max; if (!it.dock || it.min || !el.isConnected || !el.offsetWidth) return; body.style.flex = 'none'; const h = Math.min(max, bar.offsetHeight + body.scrollHeight + el.offsetHeight - el.clientHeight + parseFloat(getComputedStyle(bar).marginTop) * 2 + 2); body.style.flex = ''; if (Math.abs(h - it.h) > 3) { it.h = h; place(); storeSoon(); } }
+      fit: (max = 420) => { l.fit = max; if (!it.dock || it.min || !el.isConnected || !el.offsetWidth) return; body.style.flex = 'none'; const mg = e => { const s = getComputedStyle(e); return parseFloat(s.marginTop) + parseFloat(s.marginBottom); }, h = Math.ceil(Math.min(max, bar.offsetHeight + body.scrollHeight + el.offsetHeight - el.clientHeight + mg(bar) + mg(body) + 1)); body.style.flex = ''; if (Math.abs(h - it.h) > 3) { it.h = h; place(); storeSoon(); } }
     };
     (it.dock ? rack : CK.layer).append(el);
     l.ctx = ctx; live.set(it.id, l);
@@ -358,6 +362,7 @@
   button,input,textarea,select{font:inherit;color:inherit}
   button{cursor:pointer}
   :is(button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--ck-ink);outline-offset:2px}
+  .txt,.btn{flex:none;white-space:nowrap}
   .txt{border:0;background:none;padding:4px 6px;font-weight:700;color:var(--ck-ink);text-decoration:underline;text-underline-offset:3px}
   .btn{border:0;border-radius:min(var(--ck-round),14px);padding:8px 14px;background:var(--ck-fill);color:var(--ck-onfill);font-weight:700;box-shadow:var(--ck-pill)}
   .btn:active{transform:translateY(1px);box-shadow:var(--ck-sink)}
@@ -370,7 +375,7 @@
   :host([data-skin=postit]) .w:not(.bare,.w-memo):nth-of-type(3n+1){background:var(--ck-note1)}:host([data-skin=postit]) .w:not(.bare,.w-memo):nth-of-type(3n+2){background:var(--ck-note3)}
   :host([data-skin=retro]) .w:not(.bare),:host([data-skin=pixel]) .w:not(.bare){box-shadow:var(--ck-raise)}
   :host([data-skin=retro]) .w:not(.bare)>.w-bar{height:28px;margin:4px 4px 6px;padding-left:9px;background:var(--ck-ink);color:var(--ck-onink)}
-  :host([data-skin=retro]) .w:not(.bare)>.w-bar button{width:22px;height:20px;margin-right:3px;border-radius:0;background:var(--ck-card);color:var(--ck-text);box-shadow:var(--ck-raise)}
+  :host([data-skin=retro]) .w:not(.bare)>.w-bar button::after{content:"";position:absolute;inset:-4px -2px}:host([data-skin=retro]) .w:not(.bare)>.w-bar button{position:relative;width:22px;height:20px;margin-right:3px;border-radius:0;background:var(--ck-card);color:var(--ck-text);box-shadow:var(--ck-raise)}
   :host([data-skin=brutal]) .w:not(.bare){border:var(--ck-bw) solid var(--ck-frame);box-shadow:var(--ck-raise)}
   :host([data-skin=candy]) .w:not(.bare){border:7px solid transparent;background:linear-gradient(var(--ck-card) 0 0) padding-box,repeating-linear-gradient(45deg,var(--ck-soft) 0 9px,var(--ck-card) 9px 18px) border-box}
   :host([data-skin=lace]) .w:not(.bare){border:13px solid transparent;border-image:var(--ck-lace) 24/18px/5px round;background-clip:padding-box;border-radius:0;box-shadow:none}
@@ -407,6 +412,7 @@
   .rack.drawer{inset:16px 16px 16px auto;width:340px;margin:0;padding:14px;box-sizing:border-box;pointer-events:auto;background:var(--ck-page);border-radius:min(var(--ck-round),24px);box-shadow:var(--ck-float);z-index:70000;overscroll-behavior:contain}
   .rack-top{display:none;align-items:center;gap:6px;flex:none;font-size:16px}.rack-top b{flex:1}.rack.drawer .rack-top{display:flex;position:sticky;top:-14px;z-index:3;margin:-14px -14px 0;padding:12px 10px 8px 18px;background:var(--ck-page)}
   :host([data-size=phone]) .rack.drawer{inset:auto 8px 8px 8px;width:auto;height:min(72vh,620px)}
+  :host([data-xopen]) .toasts{right:calc(var(--xgap) + 72px)}
   :host([data-size=phone]) .toasts{left:12px;right:12px;bottom:72px;justify-items:center}
   @media (hover:none){.w-bar button{width:38px;height:36px}.w-bar{height:42px}.w-grip{width:32px;height:32px}.w.bare .w-bar{opacity:1}.w.bare .w-grip{opacity:1}}
   .w.yield{opacity:0;pointer-events:none!important}.w.yield *{pointer-events:none!important}
@@ -415,12 +421,12 @@
   .w.in.bare{box-shadow:none}.w.in.bare .w-bar{top:4px;right:4px}
   .layer.hush .rack>.w{display:none}
   .ic-dock{display:block;width:14px;height:12px;border:2px solid currentColor;border-right-width:6px;border-radius:3px}
-  .toasts{position:fixed;right:20px;bottom:20px;display:grid;gap:10px;justify-items:end;pointer-events:none}
+  .toasts{position:fixed;right:calc(var(--dr,44px) + 72px);bottom:20px;display:grid;gap:10px;justify-items:end;pointer-events:none}
   :host([data-panel=right]) .toasts{right:auto;left:20px;justify-items:start}
   .toast{pointer-events:auto;display:flex;align-items:center;gap:12px;width:max-content;max-width:min(360px,calc(100vw - 40px));padding:12px 16px;background:var(--ck-card);color:var(--ck-text);border-radius:min(var(--ck-round),18px);box-shadow:var(--ck-float)}
   .toast.go{cursor:pointer}
   .toast img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
-  .toast-t{min-width:0}.toast-t b{display:block}
+  .toast-t{flex:1;min-width:0;text-wrap:pretty}.toast-t b{display:block}
   .toast-t span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--ck-muted);overflow-wrap:anywhere}
   .veil{position:fixed;inset:0;display:grid;place-items:center;pointer-events:auto;background:rgba(20,18,28,.42);z-index:99999}
   .picker{width:min(560px,calc(100vw - 32px));max-height:min(620px,calc(100vh - 32px));display:flex;flex-direction:column;padding:18px;background:var(--ck-page);border-radius:min(var(--ck-round),22px)}

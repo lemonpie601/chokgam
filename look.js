@@ -165,6 +165,7 @@
     const now = performance.now(), slow = now - slowAt > 400 || path !== location.pathname;
     CK.adapt();
     if (themed()) { markCells(); markPops(); CK.markMedia(); CK.markSeen?.(); }
+    CK.markChat();
     CK.watchMedia?.(); if (!mini) yieldTo();
     if (slow) {
       slowAt = now; path = location.pathname; readMode();
