@@ -14,6 +14,7 @@
 
   // 비스듬히 들어온 빛 줄기. 유리 밖에서는 또렷하고 유리 뒤에서는 뿌예진다.
   const beam = (a, b) => `linear-gradient(116deg,transparent 0 11%,${mix('#fff', a)} 11.1% 19%,transparent 19.1% 22%,${mix('#fff', b)} 22.1% 24%,transparent 24.1% 57%,${mix('#fff', b)} 57.1% 70%,transparent 70.1% 73%,${mix('#fff', a)} 73.1% 75%,transparent 75.1%)`;
+  const weave = () => ({ soft: .3, mid: .65 }[CK.S.deco] || 1); // 천의 결도 세기를 따른다
   const FR = 10; // 유리 틀의 두께
 
   const X = CK.styles = {
@@ -36,8 +37,9 @@
     glass: { back: v => `${glow([70, 70, 8, 6, v.p1], [60, 70, 96, 40, v.p2], [70, 60, 40, 108, v.p3])},var(--ck-page)`, only: true },
     skeuo: {
       name: '스큐어모피즘',
-      back: (v, d) => `repeating-linear-gradient(0deg,${mix('#000', d ? 14 : 5)} 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,${mix('#fff', d ? 3 : 26)} 0 1px,transparent 1px 3px),var(--ck-page)`,
+      back: (v, d) => `repeating-linear-gradient(0deg,${mix('#000', (d ? 14 : 5) * weave())} 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,${mix('#fff', (d ? 3 : 26) * weave())} 0 1px,transparent 1px 3px),var(--ck-page)`,
       card: (v, d) => `background:linear-gradient(${mix('#fff', d ? 7 : 70, 'var(--ck-card)')},var(--ck-card) 46px,${mix('#000', d ? 12 : 4, 'var(--ck-card)')});border:1px solid ${mix('#000', d ? 60 : 26)};box-shadow:inset 0 1px 0 ${mix('#fff', d ? 16 : 95)},0 1px 1px ${mix('#000', 22)},0 5px 9px -3px ${mix('#000', d ? 70 : 32)}`, line: true,
+      join: (v, d) => `background:var(--ck-card)`,
       btn: () => `background:linear-gradient(${mix('#fff', 13, 'var(--ck-fill)')},var(--ck-fill) 52%,${mix('#000', 22, 'var(--ck-fill)')});border:1px solid ${mix('#000', 45, 'var(--ck-fill)')};box-shadow:inset 0 1px 0 ${mix('#fff', 42)},0 1px 2px ${mix('#000', 45)}`,
       well: () => `box-shadow:inset 0 2px 4px ${mix('#000', 26)},0 1px 0 ${mix('#fff', 60)}`,
       bar: (v, d) => `background:linear-gradient(${mix('#fff', d ? 8 : 55, 'var(--ck-well)')},${mix('#000', 7, 'var(--ck-well)')});border-bottom:1px solid ${mix('#000', 24)};border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;margin-bottom:10px`,
@@ -70,9 +72,9 @@
     },
     swiss: {
       name: '스위스',
-      card: () => 'background:transparent;border:0;border-top:4px solid var(--ck-text);border-radius:0;box-shadow:none', flatPrev: true,
+      card: () => 'background:transparent;border:0;border-top:4px solid var(--ck-frame);border-radius:0;box-shadow:none', flatPrev: true,
       wcard: () => 'background:var(--ck-page)', font: SANS, who: 'font-weight:800;letter-spacing:-.01em',
-      btn: () => 'border:0;border-radius:0;box-shadow:none', well: () => 'background:transparent;border-radius:0;box-shadow:inset 0 -2px 0 var(--ck-text)',
+      btn: () => 'border:0;border-radius:0;box-shadow:none', well: () => 'background:transparent;border-radius:0;box-shadow:inset 0 -2px 0 var(--ck-frame)',
       here: () => 'background:var(--ck-ink);border-radius:0;color:var(--ck-onink)', hereText: 'var(--ck-onink)',
       bar: () => 'height:40px;padding-left:0', title: `font:800 17px/1.2 ${SANS}`, body: 'padding-left:0;padding-right:0',
       page: P => `${P} [data-ck-cell] article{padding-left:0!important;padding-right:0!important}${P} [data-ck-compose]{padding:0!important}`
@@ -86,17 +88,17 @@
     },
     raw: {
       name: '브루탈리즘',
-      card: () => 'border:1px solid var(--ck-text);border-radius:0;box-shadow:none', line: true, font: MONO, who: 'text-decoration:underline;text-underline-offset:3px',
-      btn: () => 'border:1px solid var(--ck-text);border-radius:0;box-shadow:none', well: () => 'background:var(--ck-card);border-radius:0;box-shadow:inset 0 0 0 1px var(--ck-text)', here: () => 'background:var(--ck-text);border-radius:0', hereText: 'var(--ck-card)',
-      bar: () => 'height:32px;border-bottom:1px solid var(--ck-text);margin-bottom:10px', title: `font:700 14px/1 ${MONO}`,
+      card: () => 'border:1px solid var(--ck-frame);border-radius:0;box-shadow:none', line: true, font: MONO, who: 'text-decoration:underline;text-underline-offset:3px',
+      btn: () => 'border:1px solid var(--ck-frame);border-radius:0;box-shadow:none', well: () => 'background:var(--ck-card);border-radius:0;box-shadow:inset 0 0 0 1px var(--ck-frame)', here: () => 'background:var(--ck-text);border-radius:0', hereText: 'var(--ck-card)',
+      bar: () => 'height:32px;border-bottom:1px solid var(--ck-frame);margin-bottom:10px', title: `font:700 14px/1 ${MONO}`,
       page: P => `${P} [data-ck-wrap]{padding-bottom:0!important}${P} [data-ck-wrap]:not([data-ck-wrap~="prev"]){padding-top:0!important;margin-top:-1px}${P} [data-ck-compose]{margin-bottom:0!important}${P} [data-ck-navroot]>:is(a,button) span{font-family:${MONO}!important}`
     },
     memphis: {
       name: '멤피스',
       back: v => `${svg(360, 360, `<g fill="none" stroke-linecap="round" stroke-width="6"><path d="M36 60l14-14 14 14 14-14 14 14 14-14" stroke="${v.v1}"/><path d="M250 214c10-16 20-16 30 0s20 16 30 0" stroke="${v.v3}"/><path d="M204 44l34 12-28 24z" stroke="${v.v2}"/><path d="M70 262h40M90 242v40" stroke="${v.v3}"/></g><circle cx="300" cy="88" r="13" fill="${v.v2}"/><path d="M160 170a22 22 0 0 1 44 0z" fill="${v.v1}"/><g fill="${v.text}"><circle cx="36" cy="180" r="3"/><circle cx="50" cy="180" r="3"/><circle cx="64" cy="180" r="3"/><circle cx="36" cy="194" r="3"/><circle cx="50" cy="194" r="3"/><circle cx="64" cy="194" r="3"/></g><path d="M232 306h48v16h-48z" fill="${v.v1}"/>`, 'opacity=".3"')} 0 0/360px,var(--ck-page)`,
-      card: () => 'border:2px solid var(--ck-text);border-radius:4px;--hard:var(--ck-v1);box-shadow:7px 7px 0 var(--hard)', line: true, n: { 1: () => '--hard:var(--ck-v2)', 3: () => '--hard:var(--ck-v3)' },
-      btn: () => 'border:2px solid var(--ck-text);border-radius:4px;box-shadow:4px 4px 0 var(--ck-v2)', well: () => 'border-radius:4px;box-shadow:inset 0 0 0 2px var(--ck-text)', here: () => 'background:var(--ck-v2);border-radius:4px;color:#14181d', hereText: '#14181d',
-      page: P => `${P} [data-ck-wrap]{padding-right:20px!important}${P} [data-ck-card~="prev"]{box-shadow:7px 7px 0 var(--hard),7px 0 0 var(--hard)!important;border-top-left-radius:0!important;border-top-right-radius:0!important}${P} [data-ck-card~="next"]{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}`
+      card: () => 'border:max(1.5px,calc(2px*var(--ck-k))) solid var(--ck-frame);border-radius:4px;--hard:var(--ck-v1);box-shadow:calc(9px*var(--ck-k)) calc(9px*var(--ck-k)) 0 var(--hard)', line: true, n: { 1: () => '--hard:var(--ck-v2)', 3: () => '--hard:var(--ck-v3)' },
+      btn: () => 'border:max(1.5px,calc(2px*var(--ck-k))) solid var(--ck-frame);border-radius:4px;box-shadow:4px 4px 0 var(--ck-v2)', well: () => 'border-radius:4px;box-shadow:inset 0 0 0 2px var(--ck-frame)', here: () => 'background:var(--ck-v2);border-radius:4px;color:#14181d', hereText: '#14181d',
+      page: P => `${P} [data-ck-wrap]{padding-right:20px!important}${P} [data-ck-card~="prev"]{box-shadow:calc(9px*var(--ck-k)) calc(9px*var(--ck-k)) 0 var(--hard),calc(9px*var(--ck-k)) 0 0 var(--hard)!important;border-top-left-radius:0!important;border-top-right-radius:0!important}${P} [data-ck-card~="next"]{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}`
     },
     blob: {
       name: '블롭모피즘',
@@ -140,16 +142,16 @@
     },
     editorial: {
       name: '에디토리얼',
-      card: () => 'background:transparent;border:0;border-top:1px solid var(--ck-text);border-radius:0;box-shadow:none', flatPrev: true, font: SERIF, read: `font-family:${SERIF};line-height:1.72`, who: 'font-weight:700;font-size:16px',
+      card: () => 'background:transparent;border:0;border-top:1px solid var(--ck-frame);border-radius:0;box-shadow:none', flatPrev: true, font: SERIF, read: `font-family:${SERIF};line-height:1.72`, who: 'font-weight:700;font-size:16px',
       wcard: () => 'background:var(--ck-page)',
-      btn: () => 'border:0;border-radius:0;box-shadow:none', well: () => 'background:transparent;border-radius:0;box-shadow:inset 0 -1px 0 var(--ck-text)', here: () => 'background:transparent;box-shadow:inset 0 -1px 0 var(--ck-text);border-radius:0',
+      btn: () => 'border:0;border-radius:0;box-shadow:none', well: () => 'background:transparent;border-radius:0;box-shadow:inset 0 -1px 0 var(--ck-frame)', here: () => 'background:transparent;box-shadow:inset 0 -1px 0 var(--ck-frame);border-radius:0',
       bar: () => 'height:48px;padding-left:0', title: `font:500 21px/1.2 ${SERIF}`, body: 'padding-left:0;padding-right:0',
       page: P => `${P} [data-ck-cell] article{padding:8px 0!important}${P} [data-ck-compose]{padding:8px 0!important}${P} [data-ck-navroot]>:is(a,button) span{font-family:${SERIF}!important}`
     },
     paper: {
       name: '페이퍼',
-      back: (v, d) => `${grain(d ? '#fff' : '#3a3128', d ? .07 : .16)},var(--ck-page)`,
-      card: (v, d) => `background:${grain(d ? '#fff' : '#3a3128', d ? .05 : .09)},var(--ck-card);border:0;border-radius:2px;box-shadow:0 0 0 1px ${mix('#000', d ? 30 : 7)},0 1px 1px ${mix('#000', d ? 50 : 13)},0 7px 9px -8px ${mix('#000', d ? 90 : 42)}`,
+      back: (v, d) => `${grain(d ? '#fff' : '#3a3128', (d ? .07 : .16) * (weave() + .2 > 1 ? 1 : weave() + .2))},var(--ck-page)`,
+      card: (v, d) => `background:${grain(d ? '#fff' : '#3a3128', (d ? .05 : .09) * (weave() + .2 > 1 ? 1 : weave() + .2))},var(--ck-card);border:0;border-radius:2px;box-shadow:0 0 0 1px ${mix('#000', d ? 30 : 7)},0 1px 1px ${mix('#000', d ? 50 : 13)},0 7px 9px -8px ${mix('#000', d ? 90 : 42)}`,
       join: (v, d) => `box-shadow:0 0 0 1px ${mix('#000', d ? 30 : 7)}`,
       btn: () => `border:0;border-radius:2px;box-shadow:0 1px 1px ${mix('#000', 30)}`, here: () => 'background:var(--ck-card);border-radius:2px', well: () => 'border-radius:2px;box-shadow:inset 0 0 0 1px var(--ck-line)',
       // 오른쪽 아래 접힌 귀퉁이
@@ -157,7 +159,7 @@
     },
     deco: {
       name: '아르데코',
-      card: (v, d) => { const g = gold(d); return `border:15px solid transparent;border-image:${svg(120, 120, `<g fill="none" stroke="${g}"><path stroke-width="2" d="M22 3h76v8h11v11h8v76h-8v11H98v8H22v-8H11V98H3V22h8V11h11z"/><path d="M27 9h66v8h10v10h8v66h-8v10H93v8H27v-8H17V93H9V27h8V17h10z"/></g>`)} 30/22px/2px stretch;background-clip:padding-box;border-radius:0;box-shadow:none`; }, deco: true,
+      card: (v, d) => { const g = gold(d); return `border:15px solid transparent;border-image:${svg(120, 120, `<g fill="none" stroke="${g}" opacity="${{ soft: .55, mid: .8 }[CK.S.deco] || 1}"><path stroke-width="2" d="M22 3h76v8h11v11h8v76h-8v11H98v8H22v-8H11V98H3V22h8V11h11z"/><path d="M27 9h66v8h10v10h8v66h-8v10H93v8H27v-8H17V93H9V27h8V17h10z"/></g>`)} 30/22px/2px stretch;background-clip:padding-box;border-radius:0;box-shadow:none`; }, deco: true,
       btn: (v, d) => `border:1px solid ${gold(d)};border-radius:0;box-shadow:0 0 0 2px var(--ck-page),0 0 0 3px ${gold(d)}`, here: (v, d) => `background:transparent;border-radius:0;box-shadow:inset 0 1px 0 ${gold(d)},inset 0 -1px 0 ${gold(d)}`, well: (v, d) => `border-radius:0;box-shadow:inset 0 0 0 1px ${gold(d)}`,
       bar: (v, d) => `border-bottom:1px solid ${gold(d)};margin:0 8px 10px;padding-left:6px`, back: v => `linear-gradient(var(--ck-page) 0 0)`
     },

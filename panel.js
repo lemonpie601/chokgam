@@ -69,6 +69,11 @@
     if (v === 'img') { const id = await CK.pickImage(); if (id) CK.set('bgImage', id); draw(); }
   });
   const patTiles = () => el('div', { class: 'grid4' }, Object.entries(CK.patterns).map(([id, [n]]) => el('button', { type: 'button', class: 'tile', 'aria-pressed': String(CK.S.pattern === id), onclick: () => { CK.set('pattern', id); draw(); } }, sample({ pattern: id, icons: {}, theme: CK.S.theme === 'off' ? 'flat' : CK.S.theme }), el('span', {}, n))));
+  // 세기 하나로 테두리의 진하기와 움직임을 함께 정한다. 묶음을 입은 그대로일 때만 묶음을 다시 입혀서, 그 뒤에 직접 바꾼 것을 지우지 않는다.
+  const decoSeg = () => el('div', { class: 'seg' }, CK.DECO.map(([v, n]) => el('button', { type: 'button', 'aria-pressed': String(CK.S.deco === v), onclick: () => {
+    const c = CK.concepts[CK.S.concept], worn = c && ['theme', 'tint', 'pattern'].every(k => c.set[k] === CK.S[k]);
+    CK.set({ ...(worn ? { ...CK.tame(c.set, v), concept: CK.S.concept } : {}), deco: v, ...CK.moods[{ soft: 'calm', mid: 'normal', full: 'party' }[v]][2] }); draw();
+  } }, n)));
   const moodSeg = () => el('div', { class: 'seg' }, Object.values(CK.moods).map(([n, d, v]) => el('button', { type: 'button', title: d, 'aria-pressed': String(Object.keys(v).every(k => CK.S[k] === v[k])), onclick: () => { CK.set({ ...v }); draw(); } }, n)));
   const row = (name, now, fn) => el('button', { type: 'button', class: 'go', onclick: fn }, el('span', {}, name), now && el('small', {}, now), el('i', { class: 'chev', 'aria-hidden': 'true' }));
   const more = (t, name, now) => row(name, now, () => go(t));
@@ -95,13 +100,13 @@
       el('section', { class: 'grp' }, el('div', { class: 'h-row' }, el('h3', {}, '모습'), el('button', { type: 'button', class: 'txt', onclick: () => go('all') }, '모두 보기')), quick()),
       group('색', tints(15)),
       group('배경', bgPick()),
-      group('움직임', moodSeg()),
+      group('세기', decoSeg(), el('p', { class: 'hint' }, '테두리의 진하기와 움직임을 함께 바꿔요.')),
       group('하나씩 바꾸기', more('icon', '아이콘 모양', Object.values(CK.S.icons || {}).some(Boolean) ? '바꿈' : '원래대로'), more('font', '글꼴', CK.fonts.list().find(f => f.id === CK.S.font)?.name || '원래대로'), more('fx', '마음 누를 때 효과', nameIn(CK.anims, CK.S.likeAnim)), more('media', '사진 테두리', nameIn(CK.photoStyles, CK.S.photo)), more('ava', '프로필 사진 모양', CK.avatars[CK.S.avatar]?.[0] || '동그라미'), more('nav', '왼쪽 메뉴', nameIn(CK.navStyles, CK.S.navStyle)), more('shape', '글 상자 둥글기와 간격'), more('load', '스크롤바와 로딩', nameIn(CK.bars, CK.S.bar)), more('motion', '자세한 움직임'), CK.board && row('그림판', '', () => { close(); CK.board.open(); })),
       group('나만의 것', more('mine', '지금 모습 저장하고 꺼내기', mine.length ? `${mine.length}개` : ''), more('css', 'CSS로 직접 만들기', CK.S.css ? '쓰는 중' : ''))]],
     all: ['모습', () => [
       ...Object.entries(THEMES).map(([t, l]) => group(t, el('div', { class: 'grid3' }, l.map(themeTile)))),
-      group('색과 무늬까지 한 번에', el('div', { class: 'seg' }, CK.DECO.map(([v, n]) => el('button', { type: 'button', 'aria-pressed': String(CK.S.deco === v), onclick: () => { CK.set({ deco: v, ...(v === 'full' ? {} : CK.moods[v === 'mid' ? 'normal' : 'calm'][2]) }); if (CK.concepts[CK.S.concept]) CK.useConcept(CK.S.concept); draw(); } }, n))),
-        el('div', { class: 'grid3', style: { 'margin-top': '14px' } }, Object.entries(CK.concepts).map(([id, c]) => el('button', { type: 'button', class: 'tile', 'aria-pressed': String(['theme', 'tint', 'pattern'].every(k => c.set[k] === CK.S[k])), onclick: () => { CK.useConcept(id); draw(); } }, sample(CK.tame(c.set)), el('span', {}, c.name)))))]],
+      group('색과 무늬까지 한 번에',
+        el('div', { class: 'grid3' }, Object.entries(CK.concepts).map(([id, c]) => el('button', { type: 'button', class: 'tile', 'aria-pressed': String(['theme', 'tint', 'pattern'].every(k => c.set[k] === CK.S[k])), onclick: () => { CK.useConcept(id); draw(); } }, sample(CK.tame(c.set)), el('span', {}, c.name)))))]],
     mine: ['내 모습', () => [
       el('p', { class: 'hint', style: { margin: '0 0 14px' } }, '지금 화면의 모습에 이름을 붙여 두면 언제든 다시 입을 수 있어요.'),
       group('', (() => { const i = el('input', { class: 'field', placeholder: '이름 짓기', maxlength: '20', 'aria-label': '내 컨셉 이름' }); const save = async () => { mine = [...mine, { name: i.value.trim() || '내 모습 ' + (mine.length + 1), set: CK.lookOf() }]; await CK.local.set('mine', mine); draw(); }; i.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) save(); }); return el('div', { class: 'wn-row' }, i, el('button', { type: 'button', class: 'btn', onclick: save }, '저장')); })()),

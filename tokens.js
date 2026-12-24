@@ -100,16 +100,19 @@
     if (t === 'glass') { v.raise = sh(8, .22 + .3 * d); v.pill = sh(4, .4); v.sink = `inset 0 1px 4px ${alpha(deep, .25)}`; }
     if (t === 'postit') { v.raise = `0 1px 2px ${alpha(deep, .25)}, 0 ${6 + 12 * d}px ${8 + 10 * d}px ${-6 - 6 * d}px ${alpha(deep, dark ? .9 : .5)}`; v.pill = sh(3, .4); v.sink = `inset 0 1px 3px ${alpha(deep, .25)}`; }
     if (t === 'scrap') { v.raise = `0 0 0 1px ${alpha(deep, .1)}, ${sh(3 + 6 * d, .45)}`; v.pill = sh(3, .4); v.sink = `inset 0 0 0 1px ${v.line}`; }
+    // 테두리. 번지는 선(크레용)은 옅게, 또렷한 선은 색을 두고 얇게 한다. 회색으로 흐리면 맛만 잃는다. 세기를 올리면 원래 굵기가 된다.
+    const lv = { soft: 0, mid: 1, full: 2 }[s.deco] ?? 0, hard = [.5, .78, 1][lv], blend = (a, b, p) => { const x = rgb(a), y = rgb(b); return '#' + x.map((n, i) => Math.round(n * p + y[i] * (1 - p)).toString(16).padStart(2, '0')).join(''); };
+    v.frame = blend(v.text, card, [.88, .94, 1][lv]); v.bw = (t === 'comic' ? [1.5, 2, 2.5] : [2, 2.5, 3])[lv] + 'px'; v.k = [.5, .75, 1][lv]; v.edgeink = blend(v.ink, card, Math.min(1, hard + .08));
     if (t === 'crayon') { v.sink = `inset 0 0 0 2px ${v.line}`; v.edge = `2px solid ${v.ink}`; }
-    if (t === 'comic') { const n = 2 + 6 * d; v.raise = `${n}px ${n}px 0 ${v.text}`; v.drop = `${n}px 0 0 ${v.text}`; v.pill = `${n * .5}px ${n * .5}px 0 ${v.text}`; v.sink = `inset 2px 2px 0 ${alpha(v.text, .25)}`; v.edge = `2.5px solid ${v.text}`; }
+    if (t === 'comic') { const n = (2 + 6 * d) * v.k; v.raise = `${n}px ${n}px 0 ${v.frame}`; v.drop = `${n}px 0 0 ${v.frame}`; v.pill = `${n * .5}px ${n * .5}px 0 ${v.frame}`; v.sink = `inset 2px 2px 0 ${alpha(v.text, .25)}`; v.edge = `${v.bw} solid ${v.frame}`; }
     if (t === 'retro') {
       const hi = dark ? lch(.48, C(.02), h) : '#ffffff', lo = lch(dark ? .1 : .45, C(.03), h), mid = lch(dark ? .2 : .68, C(.03), h);
       v.raise = `inset 2px 2px 0 ${hi}, inset -2px -2px 0 ${mid}, 0 0 0 1px ${lo}`; v.pill = v.raise; v.sink = `inset 2px 2px 0 ${mid}, inset -2px -2px 0 ${hi}`;
     }
-    if (t === 'pixel') { const n = 2 + Math.round(2 * d), e = v.ink; v.raise = `${n}px 0 0 ${e}, -${n}px 0 0 ${e}, 0 ${n}px 0 ${e}, 0 -${n}px 0 ${e}`; v.pill = `0 ${n}px 0 ${lch(dark ? .5 : .3, C(.1), h)}`; v.sink = `inset 0 0 0 2px ${v.line}`; }
+    if (t === 'pixel') { const n = 2 + Math.round(2 * d), e = v.edgeink; v.raise = `${n}px 0 0 ${e}, -${n}px 0 0 ${e}, 0 ${n}px 0 ${e}, 0 -${n}px 0 ${e}`; v.pill = `0 ${n}px 0 ${lch(dark ? .5 : .3, C(.1), h)}`; v.sink = `inset 0 0 0 2px ${v.line}`; }
     if (['polaroid', 'ticket', 'felt', 'lace'].includes(t)) { v.raise = t === 'polaroid' ? `0 0 0 1px ${alpha(deep, .08)}, ${sh(4 + 8 * d, .42)}` : t === 'felt' ? `0 ${2 + 3 * d}px ${3 + 5 * d}px ${alpha(deep, .35)}` : 'none'; v.pill = sh(3, .4); v.sink = `inset 0 0 0 1px ${v.line}`; }
     if (t === 'bubble') { v.raise = sh(3 + 4 * d, .22); v.pill = sh(3, .3); v.sink = `inset 0 0 0 1px ${v.line}`; }
-    if (t === 'brutal') { const n = 3 + 6 * d; v.raise = `${n}px ${n}px 0 ${v.text}`; v.drop = `${n}px 0 0 ${v.text}`; v.pill = `${n * .6}px ${n * .6}px 0 ${v.text}`; v.sink = `inset 0 0 0 2px ${v.text}`; v.edge = `3px solid ${v.text}`; }
+    if (t === 'brutal') { const n = (3 + 6 * d) * v.k; v.raise = `${n}px ${n}px 0 ${v.frame}`; v.drop = `${n}px 0 0 ${v.frame}`; v.pill = `${n * .6}px ${n * .6}px 0 ${v.frame}`; v.sink = `inset 0 0 0 2px ${v.text}`; v.edge = `${v.bw} solid ${v.frame}`; }
     if (t === 'news') { v.sink = `inset 0 0 0 1px ${v.line}`; v.edge = `1px solid ${v.text}`; }
     if (t === 'blueprint') { v.sink = `inset 0 0 0 1px ${v.ink}`; v.edge = `1.5px solid ${v.ink}`; }
     if (t === 'material') { v.pill = `0 1px 2px ${alpha('#000000', .28)}`; } if (t === 'skeuo') { v.sink = `inset 0 2px 4px ${alpha('#000000', .24)}`; v.pill = `0 1px 2px ${alpha('#000000', .4)}`; }
@@ -126,11 +129,11 @@
     // 포스트잇 다섯 색
     [h, 1.65, 6.1, 2.8, 4.2].forEach((q, i) => { v['note' + i] = dark ? lch(.33, .05, q) : lch(.94, i ? [0, .075, .045, .05, .045][i] : Math.min(.06, C(.06) + .01), q); });
     // 크레용 테두리: 9등분해서 쓰는 그림
-    v.crayon = t !== 'crayon' ? 'none' : 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="f" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="a"/><feDisplacementMap in="SourceGraphic" in2="a" scale="9" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.6"/><feComposite in="b" operator="in"/></filter><g fill="none" stroke="${v.ink}" filter="url(#f)"><rect x="13" y="13" width="214" height="214" rx="24" stroke-width="7"/><rect x="16" y="11" width="209" height="217" rx="27" stroke-width="2.5" opacity=".7"/></g></svg>`) + '")';
+    v.crayon = t !== 'crayon' ? 'none' : 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="f" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="a"/><feDisplacementMap in="SourceGraphic" in2="a" scale="9" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.6"/><feComposite in="b" operator="in"/></filter><g fill="none" stroke="${v.edgeink}" filter="url(#f)"><rect x="13" y="13" width="214" height="214" rx="24" stroke-width="7"/><rect x="16" y="11" width="209" height="217" rx="27" stroke-width="2.5" opacity=".7"/></g></svg>`) + '")';
     v.float = t === 'raw' || t === 'swiss' || t === 'editorial' ? `0 0 0 1px ${v.text}` : t === 'flat' || t === 'minimal' ? `0 0 0 1px ${v.line}, 0 6px 18px -8px ${alpha(deep, dark ? .8 : .28)}` : `0 0 0 1px ${v.line}, 0 10px 30px -6px ${alpha(deep, dark ? .8 : .38)}`;
     return v;
   }
-  const KEYS = ['page', 'card', 'well', 'ink', 'onink', 'fill', 'onfill', 'text', 'muted', 'line', 'round', 'gap', 'raise', 'drop', 'pill', 'sink', 'float', 'edge', 'soft', 'lace', 'crayon', 'note0', 'note1', 'note2', 'note3', 'note4', 'p1', 'p2', 'p3', 'q1', 'q2', 'q3', 'v1', 'v2', 'v3'];
+  const KEYS = ['page', 'card', 'well', 'ink', 'onink', 'fill', 'onfill', 'text', 'muted', 'line', 'round', 'gap', 'raise', 'drop', 'frame', 'edgeink', 'bw', 'k', 'pill', 'sink', 'float', 'edge', 'soft', 'lace', 'crayon', 'note0', 'note1', 'note2', 'note3', 'note4', 'p1', 'p2', 'p3', 'q1', 'q2', 'q3', 'v1', 'v2', 'v3'];
   function apply(el, s, dark) {
     const v = build(s, dark);
     for (const k of KEYS)

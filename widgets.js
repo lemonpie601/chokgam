@@ -500,7 +500,7 @@
 
   /* ---------- 액자 ---------- */
   CK.register('frame', {
-    name: '액자', w: 260, h: 320, minW: 160, minH: 140,
+    name: '액자', w: 260, h: 320, minW: 160, minH: 90,
     make(body, ctx) {
       const d = ctx.data;
       let dead = false, last = Date.now(), seq = 0;
@@ -777,7 +777,7 @@
 
   .w-sticker .st-img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
   .w-sticker .st-empty{width:100%;height:100%}
-  .st-tools{position:absolute;left:50%;top:100%;width:236px;margin:0 0 0 -118px;transform:translateX(var(--dx,0));padding:10px 12px;display:grid;gap:6px;background:var(--ck-card);color:var(--ck-text);border-radius:14px;box-shadow:var(--ck-float);cursor:default;opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .3s;z-index:3}
+  .st-tools{position:absolute;left:50%;top:100%;width:236px;margin:0 0 0 -118px;transform:translateX(var(--dx,0));padding:10px 12px;display:grid;gap:6px;background:var(--ck-card);color:var(--ck-text);border-radius:14px;box-shadow:var(--ck-float);cursor:default;opacity:0;visibility:hidden;transition:opacity .15s .5s,visibility 0s .65s;z-index:3}
   .st-tools::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:8px}
   .st-tools.up{top:auto;bottom:6px}
   .w-sticker:is(:hover,:focus-within) .st-tools{opacity:1;visibility:visible;transition:opacity .12s}
@@ -865,6 +865,7 @@
   .tm-row .btn{flex:1;white-space:nowrap;padding:7px 8px}
   .tm-custom{width:64px;flex:none;text-align:center;padding:6px 4px}
 
+  .w.in.w-frame:has(.fr-img[hidden]){height:auto!important}.w.in.w-frame:has(.fr-img[hidden]) .fr-stage{padding:10px;background:none}
   .w-frame .w-body{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:0 10px 10px}
   .fr-stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;background:var(--ck-well);border-radius:min(var(--ck-round),14px);overflow:hidden}
   .fr-img{position:absolute;inset:0;width:100%;height:100%}

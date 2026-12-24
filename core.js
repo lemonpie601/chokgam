@@ -365,18 +365,18 @@
   .field{width:100%;border:1px solid var(--ck-line);border-radius:min(var(--ck-round),12px);padding:8px 10px;background:var(--ck-well);color:var(--ck-text)}
   .w{position:absolute;left:0;top:0;display:flex;flex-direction:column;pointer-events:auto;background:var(--ck-card);border-radius:min(var(--ck-round),24px);box-shadow:var(--ck-float)}
   :host([data-skin=crayon]) .w:not(.bare){border:8px solid transparent;border-image:var(--ck-crayon) 40/13px/3px round;background-clip:border-box;border-radius:15px;box-shadow:none}
-  :host([data-skin=comic]) .w:not(.bare){border:2.5px solid var(--ck-text);box-shadow:var(--ck-raise)}
+  :host([data-skin=comic]) .w:not(.bare){border:var(--ck-bw) solid var(--ck-frame);box-shadow:var(--ck-raise)}
   :host([data-skin=postit]) .w:not(.bare,.w-memo){background:var(--ck-note0);box-shadow:var(--ck-raise)}
   :host([data-skin=postit]) .w:not(.bare,.w-memo):nth-of-type(3n+1){background:var(--ck-note1)}:host([data-skin=postit]) .w:not(.bare,.w-memo):nth-of-type(3n+2){background:var(--ck-note3)}
   :host([data-skin=retro]) .w:not(.bare),:host([data-skin=pixel]) .w:not(.bare){box-shadow:var(--ck-raise)}
   :host([data-skin=retro]) .w:not(.bare)>.w-bar{height:28px;margin:4px 4px 6px;padding-left:9px;background:var(--ck-ink);color:var(--ck-onink)}
   :host([data-skin=retro]) .w:not(.bare)>.w-bar button{width:22px;height:20px;margin-right:3px;border-radius:0;background:var(--ck-card);color:var(--ck-text);box-shadow:var(--ck-raise)}
-  :host([data-skin=brutal]) .w:not(.bare){border:3px solid var(--ck-text);box-shadow:var(--ck-raise)}
+  :host([data-skin=brutal]) .w:not(.bare){border:var(--ck-bw) solid var(--ck-frame);box-shadow:var(--ck-raise)}
   :host([data-skin=candy]) .w:not(.bare){border:7px solid transparent;background:linear-gradient(var(--ck-card) 0 0) padding-box,repeating-linear-gradient(45deg,var(--ck-soft) 0 9px,var(--ck-card) 9px 18px) border-box}
   :host([data-skin=lace]) .w:not(.bare){border:13px solid transparent;border-image:var(--ck-lace) 24/18px/5px round;background-clip:padding-box;border-radius:0;box-shadow:none}
   :host([data-skin=felt]) .w:not(.bare){outline:2px dashed var(--ck-soft);outline-offset:-6px;box-shadow:var(--ck-raise)}
   :host([data-skin=blueprint]) .w:not(.bare){border:1.5px solid var(--ck-ink);border-radius:0;box-shadow:none}
-  :host([data-skin=news]) .w:not(.bare){border-radius:0;border-top:4px double var(--ck-text);border-bottom:1px solid var(--ck-text)}
+  :host([data-skin=news]) .w:not(.bare){border-radius:0;border-top:4px double var(--ck-frame);border-bottom:1px solid var(--ck-frame)}
   :host([data-skin=polaroid]) .w:not(.bare),:host([data-skin=ticket]) .w:not(.bare){border-radius:3px;box-shadow:var(--ck-float)}
   :host(:is([data-skin=postit],[data-skin=polaroid],[data-skin=scrap])) .rack:not(.drawer)>.w:not(.bare){rotate:.6deg}:host(:is([data-skin=postit],[data-skin=polaroid],[data-skin=scrap])) .rack:not(.drawer)>.w:not(.bare):nth-of-type(even){rotate:-.5deg}
   .w-bar{display:flex;align-items:center;gap:2px;flex:none;height:36px;padding:0 6px 0 14px;cursor:grab;touch-action:none;user-select:none}

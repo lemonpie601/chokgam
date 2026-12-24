@@ -68,7 +68,7 @@
     note: set('시험공부 공책', { theme: 'flat', tint: '#4a8fb5', pattern: 'grid', round: 10, gap: 10 })
   };
   // 컨셉은 재질과 색이 주인공이다. 무늬, 아이콘, 움직임을 한꺼번에 다 켜면 글이 묻혀서 기본은 은은하게만 얹는다.
-  CK.DECO = [['soft', '은은하게'], ['mid', '적당히'], ['full', '전부']];
+  CK.DECO = [['soft', '은은하게'], ['mid', '적당히'], ['full', '화려하게']];
   CK.tame = (s, level = CK.S.deco) => {
     if (level === 'full') return { ...s, icons: { ...s.icons } };
     const soft = level !== 'mid', only = (o, ks) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => ks.includes(k)));
